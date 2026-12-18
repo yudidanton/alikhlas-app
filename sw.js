@@ -1,10 +1,12 @@
-/* Service worker MT. Al-Istiqomah.
+/* Service worker salinan UJI COBA MT. Al-Istiqomah.
+   Awalan cache diganti menjadi "uji-" agar tidak bertabrakan dengan aplikasi asli bila keduanya
+   berada di alamat dasar github.io yang sama.
    - Halaman & berkas aplikasi: coba jaringan dulu, jatuh ke salinan tersimpan saat offline.
    - Cache disimpan per alamat tanpa parameter (?v=, ?dev=, ?buka=), jadi tidak menumpuk.
    - API (jadwal shalat, Apps Script) dan situs lain: tidak disentuh, aplikasi punya cache sendiri.
    Naikkan VERSI bila mengubah daftar INTI. */
 const VERSI = "v9";
-const NAMA = "al-istiqomah-" + VERSI;
+const NAMA = "uji-" + VERSI;
 const INTI = [
   "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
@@ -19,7 +21,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k.startsWith("al-istiqomah-") && k !== NAMA).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith("uji-") && k !== NAMA).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

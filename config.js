@@ -1,6 +1,6 @@
-/* Pengaturan sambungan aplikasi ke Google Sheet.
-   Isi sekali: tempel URL Web App Apps Script (berakhiran /exec) di antara tanda kutip.
-   File ini TIDAK berubah ketika index.html diperbarui, jadi saat pembaruan cukup upload index.html. */
+/* Salinan UJI COBA. Tidak tersambung ke Google Sheet (api dikosongkan), jadi aman: tidak ada data jamaah
+   yang terbaca atau tertulis. unitMasjid:true menyalakan layar pilihan unit dan tombol Ganti unit. */
 window.APP_CONFIG = {
-  api: "https://script.google.com/macros/s/AKfycbykDCY4-9hpW8Hxb5EbLc2vxnwV1APwYH9ipTFjtAwaefqkGMk2miE0mr7kGatLXDxdqg/exec"
+  api: "",
+  unitMasjid: true
 };

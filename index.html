@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script src="config.js"></script>
 <script>/* Unit (Masjid/Majelis): aktif bila config.js berisi unitMasjid:true, atau untuk uji coba lewat alamat ?unitUji=1 (?unitUji=baru = anggap pengguna baru, ?unitUji=0 = matikan). Dijalankan paling awal agar pengguna lama terdeteksi sebelum aplikasi menulis data apa pun. */
-(function(){var C=window.APP_CONFIG||{},on=C.unitMasjid===true,m=location.search.match(/[?&]unitUji=([^&]*)/),q=m?m[1]:"";try{if(q==="0")localStorage.removeItem("unitUji");else if(q==="1"||q==="baru")localStorage.setItem("unitUji","1");if(localStorage.getItem("unitUji")==="1")on=true;if(q==="baru")localStorage.removeItem("unit")}catch(e){}if(!on)return;window.__unitOn=true;try{var u=localStorage.getItem("unit");if(!u&&q!=="baru"){var lama=false,k=["teks","tema","dataSheet","pengingatShalat","pengingatTerkirim","adm"],i,j,n;for(i=0;i<k.length;i++)if(localStorage.getItem(k[i])!==null)lama=true;for(j=0;j<localStorage.length&&!lama;j++){n=localStorage.key(j);if(n&&n.indexOf("kalImsak2_")===0)lama=true}if(lama){localStorage.setItem("unit","majelis");u="majelis"}}window.__unit=u||""}catch(e){window.__unit="majelis"}})();
+(function(){var C=window.APP_CONFIG||{},on=C.unitMasjid===true,m=location.search.match(/[?&]unitUji=([^&]*)/),q=m?m[1]:"";try{if(q==="0")localStorage.removeItem("unitUji");else if(q==="1"||q==="baru")localStorage.setItem("unitUji","1");if(localStorage.getItem("unitUji")==="1")on=true;if(q==="baru")localStorage.removeItem("unit")}catch(e){}if(!on)return;window.__unitOn=true;try{var u=localStorage.getItem("unit");if(!u&&q!=="baru"){var lama=false,k=["teks","tema","dataSheet","pengingatShalat","pengingatTerkirim","adm"],i,j,n;for(i=0;i<k.length;i++)if(localStorage.getItem(k[i])!==null)lama=true;for(j=0;j<localStorage.length&&!lama;j++){n=localStorage.key(j);if(n&&n.indexOf("kalImsak2_")===0)lama=true}if(lama){localStorage.setItem("unit","majelis");u="majelis"}}window.__unit=u||"";if(u==="masjid")document.documentElement.classList.add("mm")}catch(e){window.__unit="majelis"}})();
 </script>
 
 <script>try{var f=localStorage.getItem("teks");if(f==="k"||f==="b")document.documentElement.dataset.fs=f}catch(e){}try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}addEventListener("error",function(){document.documentElement.classList.remove("sk-on")});setTimeout(function(){document.documentElement.classList.remove("sk-on")},4000)</script>
@@ -861,6 +861,26 @@ html.unit-open{overflow:hidden}
 #unitKartu small{display:block;font-size:calc(14px*var(--fc));color:var(--muted)}
 #unitKartu b{font-size:calc(18px*var(--fc));color:var(--green)}
 #unitKartu button{min-height:44px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--surface);color:var(--green);font:inherit;font-weight:700;font-size:calc(16px*var(--fc));cursor:pointer}
+html.mm header.top .arisan,html.mm header.top .logo,html.mm header.top .ttl span{display:none}
+html.mm .mini .ml{display:none}
+html.mm .pa-home .logo{display:none}
+#unit:focus{outline:none}
+html.mm main>section[aria-label="Kajian"]{display:none}
+html.mm nav.tabs:not(#tabsM){visibility:hidden;pointer-events:none}
+html:not(.mm) #tabsM{display:none}
+#tabsM{grid-template-columns:repeat(4,1fr)}
+.mm-intro{margin:0 0 12px;font-size:calc(16px*var(--fc));line-height:1.5}
+.mm-list{display:flex;flex-direction:column;gap:8px}
+.mm-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;box-sizing:border-box;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.mm-row.soon{background:transparent;color:var(--muted)}
+.mm-ic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--green)}
+.mm-row.soon .mm-ic{color:var(--muted)}
+.mm-ic svg{width:26px;height:26px}
+.mm-tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.mm-tx b{font-size:calc(17px*var(--fc));line-height:1.35}
+.mm-tx span{font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
+.mm-cv{flex:none;width:20px;height:20px;color:var(--muted)}
+.mm-row:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -885,7 +905,7 @@ html.unit-open{overflow:hidden}
 <h1 id="unit-t">Al-Ikhlas Serua</h1>
 <p class="unit-s">Masjid Jami' Al-Ikhlas</p>
 <div class="unit-sp"></div>
-<p class="unit-q">Silakan pilih</p>
+<p class="unit-q">Pilih untuk melanjutkan</p>
 <div class="unit-list">
 <button class="unit-b pri" data-unit="masjid"><span class="unit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11h16v9M7 11a5 5 0 0 1 10 0M12 3v3M2 20h20"/></svg></span><span class="unit-tx"><b>Masjid</b><span>Jadwal salat, kegiatan, pengumuman, dan infaq masjid</span></span><svg class="unit-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <button class="unit-b " data-unit="majelis"><span class="unit-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span><span class="unit-tx"><b>Majelis Taklim</b><span>Arisan, kas, dan kajian majelis</span></span><svg class="unit-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -3503,34 +3523,107 @@ sync();
 })();
 </script>
 <script>
-/* Layar pilihan unit dan tombol "Ganti unit". Tidak berbuat apa pun bila unit tidak diaktifkan (lihat skrip di kepala halaman). */
+/* Layar pilihan unit, Ganti unit, dan sisi Masjid. Tidak berbuat apa pun bila unit tidak diaktifkan (lihat skrip di kepala halaman). */
 (function(){
 if(!window.__unitOn)return;
-var KEY="unit",ov=document.getElementById("unit"),inf=document.getElementById("unitInfo"),back=document.getElementById("unitBack"),
+var KEY="unit",html=document.documentElement,ov=document.getElementById("unit"),inf=document.getElementById("unitInfo"),kembali=document.getElementById("unitBack"),
     NAMA={masjid:"Masjid",majelis:"Majelis Taklim",remaja:"Remaja Masjid",tpa:"TPA"},dariMenu=false,fokusAsal=null;
 function ambil(){try{return localStorage.getItem(KEY)||""}catch(e){return window.__unit||""}}
 function simpan(v){try{localStorage.setItem(KEY,v)}catch(e){}}
-function tampil(menu){dariMenu=!!menu;back.hidden=!menu;ov.hidden=false;document.documentElement.classList.add("unit-open");
+function ik(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+var CV='<svg class="mm-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+/* ---- layar pilihan ---- */
+function tampil(menu){dariMenu=!!menu;kembali.hidden=!menu;ov.hidden=false;html.classList.add("unit-open");
   var cur=ambil();ov.querySelectorAll(".unit-b").forEach(function(b){if(b.dataset.unit===cur)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
-  fokusAsal=document.activeElement;var f=ov.querySelector(menu?".unit-back":".unit-b");if(f)f.focus({preventScroll:true})}
-function tutup(){ov.hidden=true;document.documentElement.classList.remove("unit-open");var kartu=document.getElementById("unitKartu");if(kartu)kartu.querySelector("b").textContent=NAMA[ambil()]||NAMA.majelis;if(fokusAsal&&fokusAsal.focus)try{fokusAsal.focus({preventScroll:true})}catch(e){}}
-function info(u,teks){document.getElementById("ui-n").textContent=NAMA[u];document.getElementById("ui-p").textContent=teks||"Bagian ini sedang kami siapkan. Terima kasih atas kesabaran Anda.";inf.hidden=false;document.getElementById("ui-ok").focus({preventScroll:true})}
-function tutupInfo(){inf.hidden=true;var b=ov.querySelector('.unit-b[data-unit="'+(inf.dataset.u||"")+'"]');if(b&&!ov.hidden)b.focus({preventScroll:true})}
+  fokusAsal=document.activeElement;ov.tabIndex=-1;var f=menu?ov.querySelector(".unit-back"):ov;if(f)f.focus({preventScroll:true})}
+function tutup(){ov.hidden=true;html.classList.remove("unit-open");var kartu=document.getElementById("unitKartu");if(kartu)kartu.querySelector("b").textContent=NAMA[ambil()]||NAMA.majelis;if(fokusAsal&&fokusAsal.focus)try{fokusAsal.focus({preventScroll:true})}catch(e){}}
+function info(nama,teks,u){document.getElementById("ui-n").textContent=nama;inf.dataset.u=u||"";document.getElementById("ui-p").textContent=teks||"Bagian ini sedang kami siapkan. Terima kasih atas kesabaran Anda.";inf.hidden=false;document.getElementById("ui-ok").focus({preventScroll:true})}
+function tutupInfo(){inf.hidden=true;var u=inf.dataset.u,b=u&&ov.querySelector('.unit-b[data-unit="'+u+'"]');if(b&&!ov.hidden)b.focus({preventScroll:true})}
+
+/* ---- sisi Masjid ---- */
+var tJ=document.querySelector("header.top .ttl h1"),judulAsli=tJ?tJ.textContent:"";
+var tM=document.querySelector("#mini b"),miniAsli=tM?tM.textContent:"";
+function setMode(u){var m=(u==="masjid");html.classList.toggle("mm",m);if(tJ)tJ.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli;if(tM)tM.textContent=m?"Masjid Jami' Al-Ikhlas":miniAsli;[].forEach.call(document.querySelectorAll(".pa-home .pn"),function(e){e.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli});
+  document.querySelectorAll(".page.open").forEach(shut);back=null;scrollTo(0,0);sinkron()}
+function baris(ic,judul,ket,page,soon){return '<button class="mm-row'+(soon?' soon':'')+'" '+(page?'data-page="'+page+'"':'data-soon="'+judul+'"')+'><span class="mm-ic">'+ic+'</span><span class="mm-tx"><b>'+judul+'</b><span>'+ket+'</span></span>'+(soon?'':CV)+'</button>'}
+function ikat(pb){pb.querySelectorAll("[data-soon]").forEach(function(b){b.onclick=function(){info(b.dataset.soon,"")}})}
+var IC={
+ hati:ik('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+ zakat:ik('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>'),
+ jam:ik('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ kiblat:ik('<circle cx="12" cy="12" r="9"/><path d="M12 6l3 6-3 6-3-6z"/>'),
+ tasbih:ik('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>'),
+ buku:ik('<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>'),
+ doa:ik('<path d="M12 21c-4-2.5-7-5.5-7-9a7 7 0 0 1 14 0c0 3.5-3 6.5-7 9z"/>'),
+ kal:ik('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+ info:ik('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+ telp:ik('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>')};
+function buatHalaman(id,judul,render){
+  var kas=document.getElementById("pg-kas"),ph=kas&&kas.querySelector(".ph");if(!ph)return;
+  var s=document.createElement("section");s.className="page tabpg";s.id="pg-"+id;s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.setAttribute("aria-labelledby","pt-"+id);s.setAttribute("aria-hidden","true");
+  var h=ph.cloneNode(true),b=h.querySelector("b");b.id="pt-"+id;b.textContent=judul;s.appendChild(h);
+  var hm=s.querySelector("[data-home]"),mn=s.querySelector("[data-menu]");
+  if(hm)hm.onclick=(typeof keBeranda==="function")?keBeranda:function(){document.querySelectorAll(".page.open").forEach(shut);back=null;scrollTo(0,0)};
+  if(mn)mn.onclick=function(){menu(true)};
+  var pb=document.createElement("div");pb.className="pb";pb.id="pb-"+id;s.appendChild(pb);
+  var awal=document.getElementById("pg-profil")||kas;awal.parentNode.insertBefore(s,awal); /* diletakkan SEBELUM halaman lain: tombol Kembali aplikasi menutup halaman terbuka yang paling akhir di urutan dokumen */
+  R[id]=function(){render(pb);ikat(pb)};
+  if(window.MutationObserver)new MutationObserver(sinkron).observe(s,{attributes:true,attributeFilter:["class"]})}
+buatHalaman("mkeuangan","Keuangan",function(pb){
+  pb.innerHTML='<p class="mm-intro">Infaq, donasi, qurban, dan zakat masjid.</p><div class="mm-list">'+
+   baris(IC.hati,"Infaq, Donasi, dan Qurban","Rekening dan QRIS masjid, program donasi, dan qurban","infaq")+
+   baris(IC.zakat,"Zakat","Zakat fitrah, zakat mal, dan fidyah. Segera hadir.","",true)+'</div>'});
+buatHalaman("mibadah","Ibadah",function(pb){
+  pb.innerHTML='<div class="mm-list">'+
+   baris(IC.jam,"Jadwal salat","Waktu salat hari ini dan kalender imsakiyah","sholat")+
+   baris(IC.kiblat,"Arah kiblat","Penunjuk arah kiblat dari lokasi Anda","kiblat")+
+   baris(IC.tasbih,"Tasbih digital","Penghitung dzikir","tasbih")+
+   baris(IC.buku,"Tahlil dan Yasin","Bacaan lengkap","tahlil")+
+   baris(IC.doa,"Doa harian","Kumpulan doa sehari-hari","doa")+
+   baris(IC.kal,"Kalender","Kalender Hijriyah dan hari besar","kalender")+'</div>'});
+buatHalaman("minfo","Informasi",function(pb){
+  pb.innerHTML='<div class="mm-list">'+
+   baris(IC.info,"Informasi dan pengumuman","Kabar terbaru dari pengurus","informasi")+
+   baris(IC.telp,"Hubungi pengurus","Kontak pengurus masjid","hubungi")+
+   baris(IC.info,"Tentang aplikasi","Versi dan keterangan aplikasi","tentang")+'</div>'});
+
+/* halaman bawaan yang dibuka dari tab Masjid memakai mekanisme halaman bersarang aplikasi (SUBP): tab asal tetap terbuka di bawahnya, sehingga Kembali mendarat di tab itu */
+[["mkeuangan",["infaq"]],["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
+var asal=document.querySelector("nav.tabs"),tabsM=document.createElement("nav");
+tabsM.className="tabs";tabsM.id="tabsM";tabsM.setAttribute("aria-label","Navigasi masjid");
+var icB=asal&&asal.querySelector(".tab svg")?asal.querySelector(".tab svg").outerHTML:ik('<path d="M4 11l8-7 8 7v9H4z"/>');
+tabsM.innerHTML='<button class="tab" data-m="beranda">'+icB+'Beranda</button>'+
+  '<button class="tab" data-m="keuangan" data-id="mkeuangan">'+IC.zakat+'Keuangan</button>'+
+  '<button class="tab" data-m="ibadah" data-id="mibadah">'+ik('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')+'Ibadah</button>'+
+  '<button class="tab" data-m="informasi" data-id="minfo">'+IC.info+'Informasi</button>';
+if(asal)asal.parentNode.insertBefore(tabsM,asal.nextSibling);
+var PETA={mkeuangan:"keuangan",mibadah:"ibadah",minfo:"informasi"};
+function sinkron(){var op=[].slice.call(document.querySelectorAll(".page.open")),k="beranda",i,m;if(op.length){k=null;for(i=op.length-1;i>=0;i--){m=PETA[op[i].id.slice(3)];if(m){k=m;break}}}
+  [].forEach.call(tabsM.querySelectorAll(".tab"),function(t){if(k&&t.dataset.m===k)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")})}
+[].forEach.call(tabsM.querySelectorAll(".tab"),function(t){t.addEventListener("click",function(){
+  if(t.dataset.m==="beranda"){var o=document.querySelectorAll(".page.open");if(o.length){[].forEach.call(o,shut);back=null}else scrollTo({top:0,behavior:"smooth"})}
+  else{back=t;openPage(t.dataset.id)}})});
+if(window.MutationObserver){var mo=new MutationObserver(sinkron);[].forEach.call(document.querySelectorAll(".page"),function(p){mo.observe(p,{attributes:true,attributeFilter:["class"]})})}
+sinkron();
+
+/* ---- penanganan layar pilihan ---- */
 ov.addEventListener("click",function(e){var b=e.target.closest(".unit-b");if(!b)return;var u=b.dataset.unit;
-  if(u==="majelis"){simpan("majelis");tutup();return}
-  inf.dataset.u=u;
-  /* Tahap 1: sisi Masjid belum dibangun, jadi Masjid, Remaja Masjid, dan TPA sama-sama menampilkan lembar "Segera hadir". Tahap berikutnya mengganti ini dengan pembukaan sisi Masjid. */
-  info(u,u==="masjid"?"Sisi Masjid sedang kami siapkan. Untuk sementara, silakan buka Majelis Taklim.":"")});
-back.addEventListener("click",tutup);
+  if(u==="majelis"||u==="masjid"){simpan(u);setMode(u);tutup();return}
+  info(NAMA[u],"",u)});
+kembali.addEventListener("click",tutup);
 document.getElementById("ui-ok").addEventListener("click",tutupInfo);
 inf.addEventListener("click",function(e){if(e.target===inf)tutupInfo()});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!inf.hidden)tutupInfo();else if(!ov.hidden&&dariMenu)tutup()});
-/* Kartu "Unit saat ini" di atas isi menu titik tiga */
+
+/* ---- kartu "Unit saat ini" di menu titik tiga ---- */
 var dr=document.getElementById("drawer"),db=dr&&dr.querySelector(".db");
 if(db){var k=document.createElement("div");k.id="unitKartu";k.innerHTML='<div><small>Unit saat ini</small><b></b></div><button type="button">Ganti unit</button>';
   k.querySelector("b").textContent=NAMA[ambil()]||NAMA.majelis;
   k.querySelector("button").addEventListener("click",function(){var cb=document.getElementById("closeBtn");if(cb)cb.click();setTimeout(function(){tampil(true)},60)});
   db.parentNode.insertBefore(k,db)}
+
+setMode(ambil()||"");
 if((window.__unit||ambil())==="")tampil(false);
 })();
 </script>

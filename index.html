@@ -3783,9 +3783,56 @@ var dnKartuAsli=dnKartu;dnKartu=function(){dnKartuAsli();qbKartuM()};
 var dfAsli=null;
 function sinkronMasjid(m){
   var pt=el("pt-infaq");if(pt)pt.textContent=m?"Keuangan":"Infaq Donasi dan Qurban";
-  [(el("dg-maj")||{}).parentNode,el("dg-kol-g"),(el("dg-pen")||{}).parentNode].forEach(function(g){if(g)g.classList.toggle("mm-hide",m)});
+  [(el("dg-maj")||{}).parentNode,el("dg-kol-g")].forEach(function(g){if(g)g.classList.toggle("mm-hide",m)});
   var df=document.querySelector(".df");if(df&&df.firstChild&&df.firstChild.nodeType===3){if(dfAsli===null)dfAsli=df.firstChild.nodeValue;df.firstChild.nodeValue=m?"Masjid Jami' Al-Ikhlas \u00b7 Versi ":dfAsli}
-  qbKartuM()}
+  if(typeof admLabel==="function")admLabel();qbKartuM()}
+
+/* ---- Panel pengurus untuk keuangan masjid (peran "masjid"; pemegang peran "kas" otomatis ikut) ---- */
+ADM_PERLU.infaq="masjid";ADM_PERLU.qurban="masjid";ADM_PERLU.donasi="masjid";ADM_PERLU.zakat="masjid";
+var admMenuAsli=admMenu;
+admMenu=function(b,t){admMenuAsli(b,t);
+  if(!admBoleh("masjid"))return;
+  var don=b.querySelector('[data-adm="donasi"]');
+  if(don&&!b.querySelector('[data-adm="zakat"]')){var z=don.cloneNode(true),sp=z.querySelector(".adm-mi");z.setAttribute("data-adm","zakat");if(sp)sp.innerHTML=I(IC.dompet)+"Zakat";don.parentNode.insertBefore(z,don.nextSibling)}};
+var admInfaqAsli=admInfaq;
+admInfaq=function(b,t){admInfaqAsli(b,t);
+  var d=(ADM.data&&ADM.data.infaq)||{},pc=b.querySelector(".pc"),cat="Unggah PDF ke Google Drive, atur berbagi ke \"Siapa saja yang memiliki tautan\", lalu tempel tautannya di sini. Bila kosong, baris Lihat dokumen tidak tampil.";
+  if(!pc||!el("iq-simpan"))return;
+  pc.insertAdjacentHTML("beforeend",
+   '<label class="lb" for="iq-dm" style="margin-top:16px">Tautan dokumen catatan infaq masjid (PDF, boleh kosong)</label><input class="fld" id="iq-dm" type="url" maxlength="300" placeholder="https://" value="'+esc(d.dokumenMasjid||"")+'">'+admCat(cat)+
+   '<label class="lb" for="iq-ds" style="margin-top:16px">Tautan dokumen catatan infaq sosial (PDF, boleh kosong)</label><input class="fld" id="iq-ds" type="url" maxlength="300" placeholder="https://" value="'+esc(d.dokumenSosial||"")+'">'+admCat("Catatan transfer dan tunai, satu dokumen untuk satu peruntukan."));
+  el("iq-simpan").onclick=function(){admJalan(el("iq-simpan"),"Menyimpan…",async function(){try{
+    await api("simpanInfaq",{rekening:el("iq-rek").value,qris:el("iq-qris").value,wa:el("iq-wa").value,dokumenMasjid:el("iq-dm").value,dokumenSosial:el("iq-ds").value});
+    await admSegar();say("Tersimpan");admGo("infaq")}catch(e){admGalat(e)}})}};
+function admZakat(b,t){
+  t.textContent="Zakat";
+  var z=(ADM.data&&ADM.data.zakat)||{},f=z.fitrah||{},m=z.mal||{},d=z.fidyah||{},
+   fl=function(id,lab,val,o){o=o||{};return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><input class="fld" id="'+id+'" '+(o.t||"")+' maxlength="'+(o.m||40)+'" value="'+esc(val==null?"":val)+'">'},
+   num='inputmode="numeric"',dk='type="url" placeholder="https://"';
+  b.innerHTML=admAtas("menu","Panel pengurus")+
+   '<div class="pc"><h3>Zakat fitrah</h3>'+fl("zk-f-beras","Beras per jiwa",f.beras)+admCat("Contoh: 2,5 kg")+fl("zk-f-uang","Uang per jiwa (Rp)",f.uang,{t:num,m:12})+fl("zk-f-batas","Batas waktu",f.batas,{t:'type="date"',m:10})+fl("zk-f-muzaki","Jumlah muzaki",f.muzaki,{t:num,m:7})+fl("zk-f-ut","Zakat terkumpul, uang (Rp)",f.uangTerkumpul,{t:num,m:14})+fl("zk-f-bt","Zakat terkumpul, beras",f.berasTerkumpul)+fl("zk-f-dok","Tautan dokumen PDF (boleh kosong)",f.dokumen,{t:dk,m:300})+'</div>'+
+   '<div class="pc" style="margin-top:14px"><h3>Zakat mal</h3>'+fl("zk-m-nisab","Nisab",m.nisab,{m:60})+fl("zk-m-kadar","Kadar",m.kadar,{m:20})+admCat("Contoh: 2,5%")+fl("zk-m-muzaki","Jumlah muzaki",m.muzaki,{t:num,m:7})+fl("zk-m-ut","Zakat terkumpul (Rp)",m.terkumpul,{t:num,m:14})+fl("zk-m-dok","Tautan dokumen PDF (boleh kosong)",m.dokumen,{t:dk,m:300})+'</div>'+
+   '<div class="pc" style="margin-top:14px"><h3>Fidyah</h3>'+fl("zk-d-hari","Besaran per hari (Rp)",d.perHari,{t:num,m:12})+fl("zk-d-pemberi","Jumlah pemberi",d.pemberi,{t:num,m:7})+fl("zk-d-ut","Fidyah terkumpul (Rp)",d.terkumpul,{t:num,m:14})+fl("zk-d-dok","Tautan dokumen PDF (boleh kosong)",d.dokumen,{t:dk,m:300})+'</div>'+
+   admCat("Aplikasi hanya menampilkan total: jumlah muzaki dan zakat terkumpul. Tidak ada nama pemberi maupun penerima. Kolom yang dikosongkan tidak ditampilkan.")+
+   '<button type="button" class="btn2 pri" id="zk-simpan" style="width:100%;margin-top:14px">Simpan</button>';
+  el("zk-simpan").onclick=function(){admJalan(el("zk-simpan"),"Menyimpan…",async function(){try{
+    var v=function(i){return el(i).value};
+    await api("simpanZakat",{fitrah_beras:v("zk-f-beras"),fitrah_uang:v("zk-f-uang"),fitrah_batas:v("zk-f-batas"),fitrah_muzaki:v("zk-f-muzaki"),fitrah_uangTerkumpul:v("zk-f-ut"),fitrah_berasTerkumpul:v("zk-f-bt"),fitrah_dokumen:v("zk-f-dok"),
+      mal_nisab:v("zk-m-nisab"),mal_kadar:v("zk-m-kadar"),mal_muzaki:v("zk-m-muzaki"),mal_terkumpul:v("zk-m-ut"),mal_dokumen:v("zk-m-dok"),
+      fidyah_perHari:v("zk-d-hari"),fidyah_pemberi:v("zk-d-pemberi"),fidyah_terkumpul:v("zk-d-ut"),fidyah_dokumen:v("zk-d-dok")});
+    await admSegar();say("Tersimpan");admGo("zakat")}catch(e){admGalat(e)}})}}
+var admRenderAsli=admRender;
+admRender=function(){
+  /* pemegang peran kas otomatis memegang peran masjid; ini menjaga akses walau server belum diperbarui */
+  if(Array.isArray(ADM.peran)&&ADM.peran.indexOf("kas")>=0&&ADM.peran.indexOf("masjid")<0)ADM.peran.push("masjid");
+  if(ADM.tok&&ADM.view==="zakat"){
+    var b=el("pb-login"),t=el("pt-login");
+    if(!ADM.data||Date.now()-ADM.dt>60000){b.innerHTML=admAtas("menu","Panel pengurus")+KOSONG("Memuat data…");admIkat(b);admMuat().then(function(){admRender()}).catch(function(e){admGalat(e,true)});return}
+    admZakat(b,t);admIkat(b);return}
+  admRenderAsli();
+  if(mm()&&!ADM.tok){var h=document.querySelector("#pb-login .lgn h2"),p=document.querySelector("#pb-login .lgn p");if(h)h.textContent="Khusus pengurus";if(p)p.textContent="Masuk untuk mengelola data keuangan dan informasi masjid."}};
+var admLabelAsli=admLabel;
+admLabel=function(){admLabelAsli();if(mm()&&!ADM.tok){var sm=document.querySelector('#drawer [data-page="login"] small');if(sm)sm.textContent="Khusus pengurus"}};
 
 /* ---- penanganan layar pilihan ---- */
 ov.addEventListener("click",function(e){var b=e.target.closest(".unit-b");if(!b)return;var u=b.dataset.unit;

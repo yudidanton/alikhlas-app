@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#165C38">
-<meta name="description" content="Jadwal shalat, info kajian, dan arisan MT. Al-Istiqomah, Masjid Jami' Al-Ikhlas.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="MT. Al-Istiqomah"><meta property="og:title" content="MT. Al-Istiqomah"><meta property="og:description" content="Jadwal shalat, info kajian, dan arisan Majelis Taklim Al-Istiqomah.">
+<meta name="description" content="Jadwal shalat, informasi, infaq, qurban, dan zakat Masjid Jami' Al-Ikhlas, Serua, Depok.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Masjid Jami' Al-Ikhlas"><meta property="og:title" content="Masjid Jami' Al-Ikhlas"><meta property="og:description" content="Jadwal shalat, informasi, infaq, qurban, dan zakat Masjid Jami' Al-Ikhlas, Serua, Depok.">
 <!-- og:image memakai URL lengkap agar tampil di pratinjau tautan WhatsApp -->
-<meta property="og:url" content="https://whyddant.github.io/mt-istiqomah/"><meta property="og:image" content="https://whyddant.github.io/mt-istiqomah/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta name="twitter:card" content="summary">
-<link rel="manifest" href="manifest.webmanifest?v=18">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=18">
+<meta property="og:url" content="https://yudidanton.github.io/alikhlas-app/"><meta property="og:image" content="https://yudidanton.github.io/alikhlas-app/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.webmanifest?v=19">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script src="config.js"></script>
 <script>/* Unit (Masjid/Majelis): aktif bila config.js berisi unitMasjid:true, atau untuk uji coba lewat alamat ?unitUji=1 (?unitUji=baru = anggap pengguna baru, ?unitUji=0 = matikan). Dijalankan paling awal agar pengguna lama terdeteksi sebelum aplikasi menulis data apa pun. */
-(function(){var C=window.APP_CONFIG||{},on=C.unitMasjid===true,m=location.search.match(/[?&]unitUji=([^&]*)/),q=m?m[1]:"";try{if(q==="0")localStorage.removeItem("unitUji");else if(q==="1"||q==="baru")localStorage.setItem("unitUji","1");if(localStorage.getItem("unitUji")==="1")on=true;if(q==="baru")localStorage.removeItem("unit")}catch(e){}if(!on)return;window.__unitOn=true;try{var u=localStorage.getItem("unit");if(!u&&q!=="baru"){var lama=false,k=["teks","tema","dataSheet","pengingatShalat","pengingatTerkirim","adm"],i,j,n;for(i=0;i<k.length;i++)if(localStorage.getItem(k[i])!==null)lama=true;for(j=0;j<localStorage.length&&!lama;j++){n=localStorage.key(j);if(n&&n.indexOf("kalImsak2_")===0)lama=true}if(lama){localStorage.setItem("unit","majelis");u="majelis"}}window.__unit=u||"";if(u==="masjid")document.documentElement.classList.add("mm")}catch(e){window.__unit="majelis"}})();
+(function(){var C=window.APP_CONFIG||{},on=C.unitMasjid===true,m=location.search.match(/[?&]unitUji=([^&]*)/),q=m?m[1]:"";try{if(q==="0")localStorage.removeItem("unitUji");else if(q==="1"||q==="baru")localStorage.setItem("unitUji","1");if(localStorage.getItem("unitUji")==="1")on=true;if(q==="baru")localStorage.removeItem("unit")}catch(e){}if(!on)return;window.__unitOn=true;try{var u=localStorage.getItem("unit");if(!u&&q!=="baru"){var lama=false,k=["teks","tema","dataSheet","pengingatShalat","pengingatTerkirim","adm"],i,j,n;for(i=0;i<k.length;i++)if(localStorage.getItem(k[i])!==null)lama=true;for(j=0;j<localStorage.length&&!lama;j++){n=localStorage.key(j);if(n&&n.indexOf("kalImsak2_")===0)lama=true}if(lama){localStorage.setItem("unit","majelis");u="majelis"}}window.__unit=u||"";if(u!=="majelis")document.documentElement.classList.add("spl-m");if(u==="masjid")document.documentElement.classList.add("mm")}catch(e){window.__unit="majelis"}})();
 </script>
 
 <script>try{var f=localStorage.getItem("teks");if(f==="k"||f==="b")document.documentElement.dataset.fs=f}catch(e){}try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}addEventListener("error",function(){document.documentElement.classList.remove("sk-on")});setTimeout(function(){document.documentElement.classList.remove("sk-on")},4000)</script>
@@ -25,6 +25,8 @@
 #spl.out{opacity:0;visibility:hidden;pointer-events:none}
 .spl-skip #spl{display:none}
 #spl .sl{width:min(54vw,230px);height:auto;overflow:visible}
+#spl .sm{display:none}html.spl-m #spl .sm{display:block}html.spl-m #spl .sa{display:none}
+#spl .sl.sm{width:min(46vw,200px);animation:splUp .8s cubic-bezier(.2,.8,.2,1) both}
 #spl .lg-mark{fill:#026835}#spl .lg-stars{fill:#D9B86B}
 #spl .lg-mark path{animation:splRise .7s cubic-bezier(.2,.8,.2,1) both}
 #spl .lg-outer{animation-delay:0s!important}#spl .lg-inner{animation-delay:.14s!important}#spl .lg-top{animation-delay:.28s!important}
@@ -38,7 +40,7 @@
 @keyframes splUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#spl *{animation:none!important}#spl{transition-duration:.01ms}}
 </style>
-<title>MT. Al-Istiqomah · Beranda</title>
+<title>Masjid Jami' Al-Ikhlas · Beranda</title>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Font lokal (Plus Jakarta Sans, variabel 200-800, lisensi OFL): tidak memakai Google Fonts */
@@ -861,9 +863,8 @@ html.unit-open{overflow:hidden}
 #unitKartu small{display:block;font-size:calc(14px*var(--fc));color:var(--muted)}
 #unitKartu b{font-size:calc(18px*var(--fc));color:var(--green)}
 #unitKartu button{min-height:44px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--surface);color:var(--green);font:inherit;font-weight:700;font-size:calc(16px*var(--fc));cursor:pointer}
-html.mm header.top .arisan,html.mm header.top .logo,html.mm header.top .ttl span{display:none}
-html.mm .mini .ml{display:none}
-html.mm .pa-home .logo{display:none}
+html.mm header.top .arisan,html.mm header.top .ttl span{display:none}
+html.mm{--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 542.13 591.85'%3E%3Cg fill='%23F1EBDD' fill-rule='evenodd'%3E%3Cpath d='M157.8,215.2l55.06,46.21-51.44,44.25,108.37,92.82L383.58,307l-51.92-46.25,57.11-46.57,102,88.54L269.79,479,55.33,300.93,157.8,215.2ZM448,299.57l-59.2-52.37-19.31,14.59,53.88,43.61L269.79,427.8,123.27,305.66l53.4-44.81L157.8,246.62,96.52,297.79,269.79,441.32Z'/%3E%3Cpolygon points='178.54 303.84 230.12 262.98 246.03 276.54 213.48 302.62 269.92 350.21 329.63 302.62 294.79 276.54 313.93 262.98 368.25 302.24 269.92 382.25 178.54 303.84'/%3E%3Cpolygon points='257.83 201.48 271.54 190.51 285.24 201.49 271.53 214.06 257.83 201.48'/%3E%3Cpath d='M287.73,244.3l44.38-32.65V158.43l7,5.19v51L295,247.13l18.2,13.92,48-37.53V152.31l-29.06-21.89V106.29h.05V104c0-.94,2.21-3.71,4.1-3.69,8-.12,8.84-10.94-2.5-13.19-15.18-3.73-16.62-25.35-25.67-25.33l0,50.47L286.73,96.47V16.05l-15-16L257.85,16.05V96.49l-19.67,15.72V62.14c-9.05,0-7.28,21.61-22.46,25.34-11.35,2.25-10.49,13.07-2.5,13.18,1.89,0,2.5,2.76,2.5,3.7v22.85l-29.07,21.9v74.41l44.12,37.35,15.95-13.61L207.1,213.37V162l7-5.18v54.78l38.28,32.81-3.21,2.67,20.15,15.16-19.92,15.62,3.24,2.12-26.84,22.27,44,35.06,45.76-35.19-28.43-22.25,3.24-2.12-19.9-15.61,21.45-14.94-4.21-2.91ZM236.58,138.63l21.27-15.72V188.6L271.73,179l15,9.63V122.88l21.33,15.76,0,62.53-38.12,28-33.34-28V138.63ZM269.82,288l19,14.12-19,13.26-17.26-13.13Z'/%3E%3Cpath d='M88.77,349.32c-.69,2-2.51,6.14-3.22,7.69-1.77,3.95.8,8.24-2.65,9.6-8.73,3.46-10-4.94-9.57-9.57,0-.4-.77.24-1.18.4-17.39,6.53-34.06-7.86-47.27-6.82C20.3,352.3,7.83,356,12,378.31s31.35,25.19,35.49,23,2.39-15.73,15.65-11c4.1,1.94.35,3.54-.45,8.6s-2.4,11.34,5.24,15.58c10.26,6.3,39.4,6.57,34,20.64s-26.75,1.95-36-7.77-4.8-12.74-18.6-14.28c0,0,5.52-1.63,8.19-1.68,1.76,0,1.73-2.71-.52-6-1.76-2.51-9.64.81-16.68,2.17s-31.21,1.22-37-24.46,7-40.85,31.57-35.18c16.12,3.82,23.7,9.05,41.3,2,4.63-1.84,15.49-5.59,14.53-.68ZM72,423.26c5.5,9.62,13.46,12.52,16.77,11.93s7.11-6.74-5.72-10.76S72,423.26,72,423.26Z'/%3E%3Cpath d='M450.47,349.52c-4,1.89,4.29,4.8,4,17.85.42,4.34,10.32,2.92,11.37-.73,1-3.36-1.1-9.05,2.94-7.9,21,7.36,34.25-4.73,44.39-3.37,28.12,3.86,15,54-11.36,48.39-59.36-19-29.75,77.27-102,91.09,84.69,13.14,47.15-102.75,99.3-85.62,38.14,12.29,65.82-54.26,16.62-59.75-11.51-1-34.11,13.17-55.33.42C458.12,348.83,451.56,348.91,450.47,349.52Z'/%3E%3Cpath d='M494.3,418.33c-.67,2.28-2.07,5.4-4.53,2.11-1.57-1.69-2.21-1.16-1.89.94.14,2.17.62,8.91-4.5,6.56-.35-.16-.89-.07-.82.35.76,3,.47,5.67-1,7.86-1.57,8.71-5.38,15.85-23.32,40,13.54-6.79,21.46-19.79,24.63-39.21.24-1.52,1.3-1.28,1.63-1.38,4.16-1.29,6-5.33,6.45-9.79C494.89,425.83,496.75,421.45,494.3,418.33Z'/%3E%3Cpath d='M405,445.61c-.7-9.89,7.53-8.62,12.83-6.41,2.52,1.2,4.63,1.75,6.31.42,2.18-3.57,5.08-14.51,6.52-10.73C436,448,427.42,447,426.22,456c-7.91,27.71-13.94,18.45-13.47,22.65l.84,7.69L410,478.9c-1.3-2.69-6,1.08-10.47-5.4-2.25-3.23-5.79,1.62-4.79,7.13C396.63,491.18,411,520.32,359,530c43.52-29.92,26.05-29.68,28.75-63.66.18-2.6,2.09-4.28,4.18-8.61,1.05-2,2.67,2.46,3.94,4.08,4.14,8,11.86,6.12,11.37,3.81a90.44,90.44,0,0,1-2.26-20Zm5.41,19c2.11-.74,6.77-6.6,8.73-9.79,3.69-5.85-.19-6.15-1.89-7.15a5.3,5.3,0,0,0-6,1.52C408.8,452.06,408.9,459.21,410.39,464.61Z'/%3E%3Cpath d='M425.74,470.46l1.47.33a2.42,2.42,0,0,1,1.78,2.26v3.35a1.42,1.42,0,0,1-1.78,1.47l-1.47-.33a2.4,2.4,0,0,1-1.78-2.26v-3.35A1.42,1.42,0,0,1,425.74,470.46Z'/%3E%3Cpath d='M320.34,481c-2.92,11.35-4,14.06,1.63,22.19,1.87,2.14-.89,21.11-2.91,26.61-4.32,10.21-1.28,18.63,6.28,19.26l-4.42,16.2,8.73-16.83c14.23-5.16,28.06-31,40.08-36.08,5.65-1.44,6.3-12,7.78-16.94.71-3-9.95,6.17-14.93,9.25-2.42,1-9.64-6.47-15.78-5.47-7.05,1.83-15.15,33.95-18.31,36.4-11.58,7.41,2.79-25.38-4.18-52.22-.64-2.47-2.53-7.32-4-2.37ZM335,532.41s4.91-13.81,7.35-16.69c1.64-2.65,4.7-1.84,7.86-.79,1.7,1,3.26,2.24-.42,5.58C345.81,523.48,337.61,533.42,335,532.41Z'/%3E%3Cpath d='M340.33,547.91l2.66-2.52c1.29-1.21,2.72-.57,3.18,1.44l.6,2.66a6.82,6.82,0,0,1-1.52,5.87l-2.66,2.51c-1.29,1.21-2.72.57-3.18-1.44l-.6-2.66A6.79,6.79,0,0,1,340.33,547.91Z'/%3E%3Cpath d='M306.69,555.11c-4.39,40.48-69.9,23.13-36-8.42,13.4,2.53,21.23,3.3,27.05-10.69.62-2.41,5.84-.18,8.51.38,2.73.91,4.42-.7,1.89-4.84v-7.15a3.17,3.17,0,0,0-2.1-2.95L297,517.66c-5.05-2.7-4.14,11.68-4.81,15-1.65,5.26-18.05,7.78-17.49,3.26.42-3.92,1.26-10,1.89-14.94.84-6.59-19.78-11.18-20.62-.1-.28,4.41.84,12.52.84,12.52.46,2.69,3.86-6.91,8-1.69,3.47,4.63,1.73,9.62,0,11.36-11.29,10.24-15.22,27-8,37.67C269.12,600,313,595.84,306.69,555.11Z'/%3E%3Cpath d='M186.24,554.37c30.28,1.8,48.34-3.64,49.75-18.72,1.51-24.24-7.08,3.29-10.62,4.94,6.19-24.62,10.7-37.84,16.94-47.13C235.67,507.12,263.38,581.61,186.24,554.37Z'/%3E%3Cpath d='M208.54,504.3c-1.55-10.52,4.26-24,7.68-30,11.14,60.83-4.88,73.84-33,57.75-13.52,11.09-24.23,4.78-34.39-4.94,10.16,2.73,20.49,7.75,29.77-1.27-3.75-10.33,1.74-23.54,11.46-38.08,6.77,17.29,6.91,26.16-.52,37,37.41,19.6,27.07-46.7,19-20.51Zm-26.3,14.52c1.09,4.4,4.13,2.81,6.63-1.48a20.75,20.75,0,0,0,.46-9.53c-.61-6.64-3.07-8.05-5-4C182.08,508.55,180.85,513.48,182.24,518.82Z'/%3E%3Cpath d='M63.94,440c11.61,10.71,23.5,18.42,36.19,17.88,7.78-21.94,16.56-16.55,29.67-24.82,4-1.66-4.83,22.1-20.62,27.56a15.33,15.33,0,0,0,11.36,8.2c5.46-11.65,19.62-15.41,32-19.35,6.1-1.26-5.93,20.46-24.62,27.14-2.16.15,1.5,7.44,4.17,7.18,12.42-2,19.15-4.7,22.86-3.71,6.32,2,7.72,23.12,15.26,28.09,3,1.86-10.36,7.08-11.15,4.63-8.16-17.07-20.4-6.95-33.45-20.62l-13,5.68,10.52-9.05-4.42-10.52c-21.4-4.5-14.92-15.25-18.51-14.73C82.85,465.31,71.79,455.6,63.94,440Zm44.41,11.25c-2.2,4,2.52,3.24,5.78,1.21,2.49-1.52,3.36-2.23,5.94-5.33,4.3-5,3.1-6.7-1-5.08-4.91,2-8.06,4.36-10.68,9.2ZM130,466c-2.2,4,2.52,3.24,5.78,1.2,2.48-1.52,3.36-2.23,5.94-5.32,4.3-5,3.09-6.71-1.05-5.09-4.9,2-8,4.36-10.67,9.21Zm6.84,21.29c-1.53,4.41,8.9,7.38,11.18,8.76,1.95,1.09,3.72-.81,3.6-2.62-.17-2.35,0-1.69-1.65-5.24C145.32,482.11,136.84,487.28,136.84,487.28Z'/%3E%3Cpath d='M165.42,467.48l1.94-3.11c.94-1.51,2.48-1.24,3.44.58l1.26,2.42a6.83,6.83,0,0,1,0,6.06l-1.93,3.1c-.94,1.51-2.49,1.25-3.44-.58l-1.26-2.41A6.79,6.79,0,0,1,165.42,467.48Z'/%3E%3C/g%3E%3C/svg%3E")}
 #unit:focus{outline:none}
 html.mm main>section[aria-label="Kajian"]{display:none}
 html.mm nav.tabs:not(#tabsM){visibility:hidden;pointer-events:none}
@@ -918,10 +919,11 @@ html:not(.mm) #qbKartu{display:none}
 #kfDlg .kf-ok{min-height:52px;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:calc(16px*var(--fc));cursor:pointer}
 #kfDlg .kf-x{min-height:44px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:calc(16px*var(--fc));cursor:pointer}
 #kfDlg button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+html:not(.mm) #dg-mas{display:none}
 </style>
 </head>
 <body>
-<div id="spl" role="presentation" aria-hidden="true"><svg class="sl" viewBox="0 0 1608 1406" aria-hidden="true" focusable="false">
+<div id="spl" role="presentation" aria-hidden="true"><svg class="sl sa" viewBox="0 0 1608 1406" aria-hidden="true" focusable="false">
 <g class="lg-mark" fill-rule="evenodd">
 <path class="lg-outer" d="M1348 987L1346 984L1093 777L951 887L1081 997L803 1209L794 1214L523 994L648 892L651 888L514 779L258 982L795 1405ZM361 974L514 853L562 887L431 991L429 994L795 1283L1179 993L1045 890L1047 887L1092 855L1096 856L1242 979L795 1316L366 980Z"/>
 <path class="lg-inner" d="M566 989L795 1175L1040 985L909 895L904 893L858 925L938 981L944 987L795 1100L653 987L655 984L734 924L695 893Z"/>
@@ -933,7 +935,7 @@ html:not(.mm) #qbKartu{display:none}
 <path class="lg-star" style="--i:2" d="M105 852L80 928L1 928L65 974L41 1050L105 1003L169 1050L145 974L209 928L130 928Z"/>
 <path class="lg-star" style="--i:3" d="M524 491L445 491L443 489L420 416L395 491L316 491L380 538L356 613L419 567L424 569L484 613L459 538Z"/>
 <path class="lg-star" style="--i:4" d="M803 1L780 75L778 77L699 77L764 124L739 199L803 152L867 199L843 124L907 77L828 77Z"/>
-</g></svg><h1>MT. Al-Istiqomah</h1><p>Masjid Jami' Al-Ikhlas</p></div>
+</g></svg><svg class="sl sm" viewBox="0 0 542.13 591.85" aria-hidden="true" focusable="false"><g fill="#026835" fill-rule="evenodd"><path d="M157.8,215.2l55.06,46.21-51.44,44.25,108.37,92.82L383.58,307l-51.92-46.25,57.11-46.57,102,88.54L269.79,479,55.33,300.93,157.8,215.2ZM448,299.57l-59.2-52.37-19.31,14.59,53.88,43.61L269.79,427.8,123.27,305.66l53.4-44.81L157.8,246.62,96.52,297.79,269.79,441.32Z"/><polygon points="178.54 303.84 230.12 262.98 246.03 276.54 213.48 302.62 269.92 350.21 329.63 302.62 294.79 276.54 313.93 262.98 368.25 302.24 269.92 382.25 178.54 303.84"/><polygon points="257.83 201.48 271.54 190.51 285.24 201.49 271.53 214.06 257.83 201.48"/><path d="M287.73,244.3l44.38-32.65V158.43l7,5.19v51L295,247.13l18.2,13.92,48-37.53V152.31l-29.06-21.89V106.29h.05V104c0-.94,2.21-3.71,4.1-3.69,8-.12,8.84-10.94-2.5-13.19-15.18-3.73-16.62-25.35-25.67-25.33l0,50.47L286.73,96.47V16.05l-15-16L257.85,16.05V96.49l-19.67,15.72V62.14c-9.05,0-7.28,21.61-22.46,25.34-11.35,2.25-10.49,13.07-2.5,13.18,1.89,0,2.5,2.76,2.5,3.7v22.85l-29.07,21.9v74.41l44.12,37.35,15.95-13.61L207.1,213.37V162l7-5.18v54.78l38.28,32.81-3.21,2.67,20.15,15.16-19.92,15.62,3.24,2.12-26.84,22.27,44,35.06,45.76-35.19-28.43-22.25,3.24-2.12-19.9-15.61,21.45-14.94-4.21-2.91ZM236.58,138.63l21.27-15.72V188.6L271.73,179l15,9.63V122.88l21.33,15.76,0,62.53-38.12,28-33.34-28V138.63ZM269.82,288l19,14.12-19,13.26-17.26-13.13Z"/><path d="M88.77,349.32c-.69,2-2.51,6.14-3.22,7.69-1.77,3.95.8,8.24-2.65,9.6-8.73,3.46-10-4.94-9.57-9.57,0-.4-.77.24-1.18.4-17.39,6.53-34.06-7.86-47.27-6.82C20.3,352.3,7.83,356,12,378.31s31.35,25.19,35.49,23,2.39-15.73,15.65-11c4.1,1.94.35,3.54-.45,8.6s-2.4,11.34,5.24,15.58c10.26,6.3,39.4,6.57,34,20.64s-26.75,1.95-36-7.77-4.8-12.74-18.6-14.28c0,0,5.52-1.63,8.19-1.68,1.76,0,1.73-2.71-.52-6-1.76-2.51-9.64.81-16.68,2.17s-31.21,1.22-37-24.46,7-40.85,31.57-35.18c16.12,3.82,23.7,9.05,41.3,2,4.63-1.84,15.49-5.59,14.53-.68ZM72,423.26c5.5,9.62,13.46,12.52,16.77,11.93s7.11-6.74-5.72-10.76S72,423.26,72,423.26Z"/><path d="M450.47,349.52c-4,1.89,4.29,4.8,4,17.85.42,4.34,10.32,2.92,11.37-.73,1-3.36-1.1-9.05,2.94-7.9,21,7.36,34.25-4.73,44.39-3.37,28.12,3.86,15,54-11.36,48.39-59.36-19-29.75,77.27-102,91.09,84.69,13.14,47.15-102.75,99.3-85.62,38.14,12.29,65.82-54.26,16.62-59.75-11.51-1-34.11,13.17-55.33.42C458.12,348.83,451.56,348.91,450.47,349.52Z"/><path d="M494.3,418.33c-.67,2.28-2.07,5.4-4.53,2.11-1.57-1.69-2.21-1.16-1.89.94.14,2.17.62,8.91-4.5,6.56-.35-.16-.89-.07-.82.35.76,3,.47,5.67-1,7.86-1.57,8.71-5.38,15.85-23.32,40,13.54-6.79,21.46-19.79,24.63-39.21.24-1.52,1.3-1.28,1.63-1.38,4.16-1.29,6-5.33,6.45-9.79C494.89,425.83,496.75,421.45,494.3,418.33Z"/><path d="M405,445.61c-.7-9.89,7.53-8.62,12.83-6.41,2.52,1.2,4.63,1.75,6.31.42,2.18-3.57,5.08-14.51,6.52-10.73C436,448,427.42,447,426.22,456c-7.91,27.71-13.94,18.45-13.47,22.65l.84,7.69L410,478.9c-1.3-2.69-6,1.08-10.47-5.4-2.25-3.23-5.79,1.62-4.79,7.13C396.63,491.18,411,520.32,359,530c43.52-29.92,26.05-29.68,28.75-63.66.18-2.6,2.09-4.28,4.18-8.61,1.05-2,2.67,2.46,3.94,4.08,4.14,8,11.86,6.12,11.37,3.81a90.44,90.44,0,0,1-2.26-20Zm5.41,19c2.11-.74,6.77-6.6,8.73-9.79,3.69-5.85-.19-6.15-1.89-7.15a5.3,5.3,0,0,0-6,1.52C408.8,452.06,408.9,459.21,410.39,464.61Z"/><path d="M425.74,470.46l1.47.33a2.42,2.42,0,0,1,1.78,2.26v3.35a1.42,1.42,0,0,1-1.78,1.47l-1.47-.33a2.4,2.4,0,0,1-1.78-2.26v-3.35A1.42,1.42,0,0,1,425.74,470.46Z"/><path d="M320.34,481c-2.92,11.35-4,14.06,1.63,22.19,1.87,2.14-.89,21.11-2.91,26.61-4.32,10.21-1.28,18.63,6.28,19.26l-4.42,16.2,8.73-16.83c14.23-5.16,28.06-31,40.08-36.08,5.65-1.44,6.3-12,7.78-16.94.71-3-9.95,6.17-14.93,9.25-2.42,1-9.64-6.47-15.78-5.47-7.05,1.83-15.15,33.95-18.31,36.4-11.58,7.41,2.79-25.38-4.18-52.22-.64-2.47-2.53-7.32-4-2.37ZM335,532.41s4.91-13.81,7.35-16.69c1.64-2.65,4.7-1.84,7.86-.79,1.7,1,3.26,2.24-.42,5.58C345.81,523.48,337.61,533.42,335,532.41Z"/><path d="M340.33,547.91l2.66-2.52c1.29-1.21,2.72-.57,3.18,1.44l.6,2.66a6.82,6.82,0,0,1-1.52,5.87l-2.66,2.51c-1.29,1.21-2.72.57-3.18-1.44l-.6-2.66A6.79,6.79,0,0,1,340.33,547.91Z"/><path d="M306.69,555.11c-4.39,40.48-69.9,23.13-36-8.42,13.4,2.53,21.23,3.3,27.05-10.69.62-2.41,5.84-.18,8.51.38,2.73.91,4.42-.7,1.89-4.84v-7.15a3.17,3.17,0,0,0-2.1-2.95L297,517.66c-5.05-2.7-4.14,11.68-4.81,15-1.65,5.26-18.05,7.78-17.49,3.26.42-3.92,1.26-10,1.89-14.94.84-6.59-19.78-11.18-20.62-.1-.28,4.41.84,12.52.84,12.52.46,2.69,3.86-6.91,8-1.69,3.47,4.63,1.73,9.62,0,11.36-11.29,10.24-15.22,27-8,37.67C269.12,600,313,595.84,306.69,555.11Z"/><path d="M186.24,554.37c30.28,1.8,48.34-3.64,49.75-18.72,1.51-24.24-7.08,3.29-10.62,4.94,6.19-24.62,10.7-37.84,16.94-47.13C235.67,507.12,263.38,581.61,186.24,554.37Z"/><path d="M208.54,504.3c-1.55-10.52,4.26-24,7.68-30,11.14,60.83-4.88,73.84-33,57.75-13.52,11.09-24.23,4.78-34.39-4.94,10.16,2.73,20.49,7.75,29.77-1.27-3.75-10.33,1.74-23.54,11.46-38.08,6.77,17.29,6.91,26.16-.52,37,37.41,19.6,27.07-46.7,19-20.51Zm-26.3,14.52c1.09,4.4,4.13,2.81,6.63-1.48a20.75,20.75,0,0,0,.46-9.53c-.61-6.64-3.07-8.05-5-4C182.08,508.55,180.85,513.48,182.24,518.82Z"/><path d="M63.94,440c11.61,10.71,23.5,18.42,36.19,17.88,7.78-21.94,16.56-16.55,29.67-24.82,4-1.66-4.83,22.1-20.62,27.56a15.33,15.33,0,0,0,11.36,8.2c5.46-11.65,19.62-15.41,32-19.35,6.1-1.26-5.93,20.46-24.62,27.14-2.16.15,1.5,7.44,4.17,7.18,12.42-2,19.15-4.7,22.86-3.71,6.32,2,7.72,23.12,15.26,28.09,3,1.86-10.36,7.08-11.15,4.63-8.16-17.07-20.4-6.95-33.45-20.62l-13,5.68,10.52-9.05-4.42-10.52c-21.4-4.5-14.92-15.25-18.51-14.73C82.85,465.31,71.79,455.6,63.94,440Zm44.41,11.25c-2.2,4,2.52,3.24,5.78,1.21,2.49-1.52,3.36-2.23,5.94-5.33,4.3-5,3.1-6.7-1-5.08-4.91,2-8.06,4.36-10.68,9.2ZM130,466c-2.2,4,2.52,3.24,5.78,1.2,2.48-1.52,3.36-2.23,5.94-5.32,4.3-5,3.09-6.71-1.05-5.09-4.9,2-8,4.36-10.67,9.21Zm6.84,21.29c-1.53,4.41,8.9,7.38,11.18,8.76,1.95,1.09,3.72-.81,3.6-2.62-.17-2.35,0-1.69-1.65-5.24C145.32,482.11,136.84,487.28,136.84,487.28Z"/><path d="M165.42,467.48l1.94-3.11c.94-1.51,2.48-1.24,3.44.58l1.26,2.42a6.83,6.83,0,0,1,0,6.06l-1.93,3.1c-.94,1.51-2.49,1.25-3.44-.58l-1.26-2.41A6.79,6.79,0,0,1,165.42,467.48Z"/></g></svg><h1 class="sa">MT. Al-Istiqomah</h1><p class="sa">Masjid Jami' Al-Ikhlas</p><h1 class="sm">Masjid Jami' Al-Ikhlas</h1><p class="sm">Serua, Depok</p></div>
 <script>(function(){var s=document.getElementById("spl"),t0=Date.now(),d=false,rm=matchMedia("(prefers-reduced-motion:reduce)").matches,min=rm?300:1700;function go(){if(d)return;d=true;try{sessionStorage.setItem("spl","1")}catch(e){}s.classList.add("out");setTimeout(function(){s.remove()},600)}function ok(){setTimeout(go,Math.max(0,min-(Date.now()-t0)))}if(document.documentElement.classList.contains("spl-skip")||!navigator.onLine){go()}else{if(document.readyState==="complete")ok();else addEventListener("load",ok);setTimeout(go,3000)}})()</script>
 <div id="unit" role="dialog" aria-modal="true" aria-labelledby="unit-t" hidden>
 <div class="unit-in">
@@ -1641,13 +1643,13 @@ function renderHubungi(){const K2=MAJELIS.kontak;$("pb-hubungi").innerHTML=`<p c
  K2.map(k=>{const n=waNum(k.hp),ok=!!n;return `<div class="pc kont"><div class="top2">${avFoto(k.f,I(IC.user))}<div><small>${esc(k.j)}</small><b>${esc(k.n)}</b><div class="u">${esc(k.u)}</div></div></div>
  <small>${ok?esc(k.hp):esc(k.hp)}</small><div class="ct"><a class="btn2 pri" ${ok?`href="https://wa.me/${n}" target="_blank" rel="noopener"`:'aria-disabled="true" role="link"'}>${I(IC.hubung)}WhatsApp</a><a class="btn2 sec" ${ok?`href="tel:+${n}"`:'aria-disabled="true" role="link"'}>${I(IC.tel)}Telepon</a></div></div>`}).join("")}
 function renderBantuan(){$("pb-bantuan").innerHTML=`<div class="pc">${MAJELIS.faq.map(f=>`<details class="faq"><summary>${esc(f.q)}${I(IC.chev)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div><div class="pc" style="text-align:center"><b style="display:block;margin-bottom:10px">Pertanyaan Anda belum terjawab?</b><button class="btn2 sec" style="width:100%" data-page="hubungi">${I(IC.hubung)}Hubungi pengurus</button></div>`}
-function renderMasukan(){let kat="Saran";const tujuan=MAJELIS.kontak.find(k=>k.j==="Ketua"),ok=!!(tujuan&&waNum(tujuan.hp));$("pb-masukan").innerHTML=
+function renderMasukan(){let kat="Saran";const tujuan=MAJELIS.kontak.find(k=>/^Ketua/.test(k.j))||(waNum(INFAQ.wa)?{n:"pengurus masjid",hp:INFAQ.wa}:null),ok=!!(tujuan&&waNum(tujuan.hp));$("pb-masukan").innerHTML=
  `<div class="pc"><span class="lb">Jenis masukan</span><div class="chips3" style="margin-top:10px">${["Saran","Laporan masalah","Pertanyaan"].map((c,i)=>`<button data-kat="${c}" aria-pressed="${i===0}">${c}</button>`).join("")}</div>
  <label class="lb" for="mk-teks" style="margin-top:18px">Pesan Anda</label><textarea class="fld" id="mk-teks" placeholder="Tulis saran, masalah, atau pertanyaan Anda di sini"></textarea>
  <label class="lb" for="mk-nama" style="margin-top:14px">Nama (boleh dikosongkan)</label><input class="fld" id="mk-nama" autocomplete="name" placeholder="Nama Anda"></div>
  <div class="aksi" style="margin-top:0"><button class="btn2 pri" id="mk-kirim">${I(IC.hubung)}Kirim lewat WhatsApp</button><button class="btn2 sec" id="mk-salin">${I(IC.copy)}Salin pesan</button></div>
  <p class="note2">${ok?`Pesan dikirim lewat WhatsApp ke Ketua (${esc(tujuan.n)}).`:"Nomor WhatsApp Ketua belum diisi, sehingga pesan hanya bisa disalin."}</p>`;
- const root=$("pb-masukan"),pesan=()=>{const t=$("mk-teks").value.trim(),n=$("mk-nama").value.trim();return t?`[${kat}] ${MAJELIS.nama}\n\n${t}`+(n?`\n\nDari: ${n}`:"")+"\n\n(Aplikasi versi 1.0)":""};
+ const root=$("pb-masukan"),pesan=()=>{const t=$("mk-teks").value.trim(),n=$("mk-nama").value.trim();return t?`[${kat}] ${document.documentElement.classList.contains("mm")?"Masjid Jami' Al-Ikhlas":MAJELIS.nama}\n\n${t}`+(n?`\n\nDari: ${n}`:"")+"\n\n(Aplikasi versi 1.0)":""};
  root.querySelectorAll("[data-kat]").forEach(b=>b.onclick=()=>{kat=b.dataset.kat;root.querySelectorAll("[data-kat]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
  $("mk-kirim").onclick=()=>{const m=pesan();if(!m){say("Tulis pesan Anda terlebih dahulu");$("mk-teks").focus();return}if(!ok){say("Nomor Ketua belum diisi. Gunakan Salin pesan.");return}window.open(`https://wa.me/${waNum(tujuan.hp)}?text=${encodeURIComponent(m)}`,"_blank","noopener")};
  $("mk-salin").onclick=async()=>{const m=pesan();if(!m){say("Tulis pesan Anda terlebih dahulu");return}try{await navigator.clipboard.writeText(m);say("Pesan disalin")}catch(e){say("Tidak bisa menyalin dari perangkat ini")}}}
@@ -2968,7 +2970,7 @@ $("tsbYa").onclick=()=>{tsb.c=0;tsb.r=0;tsbSimpan();tsbGambar();$("tsbDlg").clos
 R.tasbih=tsbGambar;
 document.querySelectorAll('[data-go="Tasbih"]').forEach(b=>b.onclick=e=>{e.preventDefault();if(app.classList.contains("open"))menu(false);back=b;openPage("tasbih")});
 /* ===== Halaman infaq masjid: rekening dan QRIS diisi pengurus lewat Sheet (Panel pengurus > Infaq masjid) ===== */
-const INFAQ={nama:"Masjid Jami' Al-Ikhlas",wa:"" /* nomor WhatsApp tujuan konfirmasi; kosong = pakai nomor Bendahara (lalu Ketua) dari MAJELIS.kontak */,qris:"" /* alamat gambar QRIS; kosong = bagian QRIS tidak tampil */,
+const INFAQ={nama:"Masjid Jami' Al-Ikhlas",wa:"" /* nomor WhatsApp tujuan konfirmasi; kosong = pakai nomor Bendahara (lalu Ketua) dari kontak unit yang aktif (di sisi Masjid: APP_CONFIG.masjid.kontak) */,qris:"" /* alamat gambar QRIS; kosong = bagian QRIS tidak tampil */,
  rekening:[]};
 function infqSalin(t,pesan){
  const ok=()=>say(pesan),cad=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let b=false;try{b=document.execCommand("copy")}catch(e){}a.remove();b?ok():say("Tidak bisa menyalin dari perangkat ini")};
@@ -2984,7 +2986,7 @@ async function infqSimpan(){
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nama;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("Gambar QRIS disimpan")
  }catch(e){say("Tidak bisa menyimpan gambar. Coba tangkapan layar.")}}
 function infqKonfirmasi(){
- const kt=MAJELIS.kontak||[],tj=kt.find(k=>k.j==="Bendahara")||kt.find(k=>k.j==="Ketua"),n=waNum(INFAQ.wa)||waNum(tj&&tj.hp);
+ const kt=MAJELIS.kontak||[],tj=kt.find(k=>/^Bendahara/.test(k.j))||kt.find(k=>/^Ketua/.test(k.j)),n=waNum(INFAQ.wa)||waNum(tj&&tj.hp);
  if(!n){say("Nomor WhatsApp pengurus belum diisi");return}
  const tg=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
  const m="Assalamu'alaikum, saya ingin mengonfirmasi infaq untuk "+INFAQ.nama+".\n\nNama: \nNominal: Rp \nMelalui: transfer bank / QRIS (coret yang tidak sesuai)\nTanggal: "+tg+"\n\nBukti transfer saya lampirkan. Jazakumullahu khairan.";
@@ -3448,7 +3450,7 @@ async function dnTeruskan(t){
  if(u.length<=2000){window.open(u,"_blank","noopener");return}
  if(navigator.share){try{await navigator.share({text:t})}catch(e){}return}
  infqSalin(t,"Pesan terlalu panjang untuk dikirim langsung, jadi disalin. Tempel di WhatsApp.")}
-function dnWa(pesan){const kt=MAJELIS.kontak||[],tj=kt.find(k=>k.j==="Bendahara")||kt.find(k=>k.j==="Ketua"),n=waNum(INFAQ.wa)||waNum(tj&&tj.hp);
+function dnWa(pesan){const kt=MAJELIS.kontak||[],tj=kt.find(k=>/^Bendahara/.test(k.j))||kt.find(k=>/^Ketua/.test(k.j)),n=waNum(INFAQ.wa)||waNum(tj&&tj.hp);
  if(!n){say("Nomor WhatsApp pengurus belum diisi");return}
  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(pesan),"_blank","noopener")}
 function dnHalaman(){
@@ -3555,7 +3557,7 @@ function sync(){const o=[...document.querySelectorAll(".page.open")].pop(),k=o?M
 tabs[0].addEventListener("click",()=>{const o=document.querySelectorAll(".page.open");if(o.length){o.forEach(shut);back=null}else scrollTo({top:0,behavior:"smooth"})});
 const mo=new MutationObserver(sync);document.querySelectorAll(".page").forEach(p=>mo.observe(p,{attributes:true,attributeFilter:["class"]}));
 sync();
-{const T={kajian:"artikel",jamaah:"jamaah",arisan:"arisan",kas:"kas"},q=new URLSearchParams(location.search).get("buka");
+{const T={kajian:"artikel",jamaah:"jamaah",arisan:"arisan",kas:"kas",sholat:"sholat",infaq:"infaq"},q=new URLSearchParams(location.search).get("buka");
  if(T[q])setTimeout(()=>{back=null;openPage(T[q])},400)}
 })();
 </script>
@@ -3581,7 +3583,7 @@ function tutupInfo(){inf.hidden=true;var u=inf.dataset.u,b=u&&ov.querySelector('
 /* ---- sisi Masjid ---- */
 var tJ=document.querySelector("header.top .ttl h1"),judulAsli=tJ?tJ.textContent:"";
 var tM=document.querySelector("#mini b"),miniAsli=tM?tM.textContent:"";
-function setMode(u){var m=(u==="masjid");html.classList.toggle("mm",m);if(tJ)tJ.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli;if(tM)tM.textContent=m?"Masjid Jami' Al-Ikhlas":miniAsli;[].forEach.call(document.querySelectorAll(".pa-home .pn"),function(e){e.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli});
+function setMode(u){var m=(u==="masjid");html.classList.toggle("mm",m);document.title=(u==="majelis")?"MT. Al-Istiqomah \u00b7 Beranda":"Masjid Jami' Al-Ikhlas \u00b7 Beranda";tukarUnit(m);var lgH=document.querySelector("header.top .logo");if(lgH)lgH.setAttribute("aria-label",m?"Logo Masjid Jami' Al-Ikhlas":"Logo Majelis Taklim Al-Istiqomah");if(tJ)tJ.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli;if(tM)tM.textContent=m?"Masjid Jami' Al-Ikhlas":miniAsli;[].forEach.call(document.querySelectorAll(".pa-home .pn"),function(e){e.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli});
   document.querySelectorAll(".page.open").forEach(shut);back=null;scrollTo(0,0);sinkronMasjid(m);sinkron()}
 function baris(ic,judul,ket,page,soon){return '<button class="mm-row'+(soon?' soon':'')+'" '+(page?'data-page="'+page+'"':'data-soon="'+judul+'"')+'><span class="mm-ic">'+ic+'</span><span class="mm-tx"><b>'+judul+'</b><span>'+ket+'</span></span>'+(soon?'':CV)+'</button>'}
 function ikat(pb){pb.querySelectorAll("[data-soon]").forEach(function(b){b.onclick=function(){info(b.dataset.soon,"")}})}
@@ -3618,11 +3620,12 @@ buatHalaman("mibadah","Ibadah",function(pb){
 buatHalaman("minfo","Informasi",function(pb){
   pb.innerHTML='<div class="mm-list">'+
    baris(MIK.info,"Informasi dan pengumuman","Kabar terbaru dari pengurus","informasi")+
+   baris(MIK.info,"Tentang masjid","Alamat, pengurus, dan kegiatan","tmasjid")+
    baris(MIK.telp,"Hubungi pengurus","Kontak pengurus masjid","hubungi")+
    baris(MIK.info,"Tentang aplikasi","Versi dan keterangan aplikasi","tentang")+'</div>'});
 
 /* halaman bawaan yang dibuka dari tab Masjid memakai mekanisme halaman bersarang aplikasi (SUBP): tab asal tetap terbuka di bawahnya, sehingga Kembali mendarat di tab itu */
-[["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
+[["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang","tmasjid"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
 var asal=document.querySelector("nav.tabs"),tabsM=document.createElement("nav");
 tabsM.className="tabs";tabsM.id="tabsM";tabsM.setAttribute("aria-label","Navigasi masjid");
 var icB=asal&&asal.querySelector(".tab svg")?asal.querySelector(".tab svg").outerHTML:ik('<path d="M4 11l8-7 8 7v9H4z"/>');
@@ -3834,6 +3837,52 @@ admRender=function(){
 var admLabelAsli=admLabel;
 admLabel=function(){admLabelAsli();if(mm()&&!ADM.tok){var sm=document.querySelector('#drawer [data-page="login"] small');if(sm)sm.textContent="Khusus pengurus"}};
 
+
+/* ---- Identitas, kontak, FAQ, dan halaman Tentang masjid ----
+   Isi sisi Masjid dibaca dari APP_CONFIG.masjid (config.js): nama, alamat, pengurus, kontak, kegiatan, sejarah.
+   Yang kosong tidak ditampilkan. Kontak dan FAQ majelis tidak dipakai di sisi Masjid. */
+var CM=(window.APP_CONFIG&&window.APP_CONFIG.masjid)||{};
+var MAS={nama:CM.nama||"Masjid Jami' Al-Ikhlas",alamat:CM.alamat||(MAJELIS.masjid&&MAJELIS.masjid.alamat)||"",
+ pengurus:Array.isArray(CM.pengurus)?CM.pengurus:[],kontak:Array.isArray(CM.kontak)?CM.kontak:[],sejarah:Array.isArray(CM.sejarah)?CM.sejarah:[],
+ kegiatan:Array.isArray(CM.kegiatan)&&CM.kegiatan.length?CM.kegiatan:[
+  "Shalat lima waktu berjamaah dan shalat Jumat.",
+  "Kegiatan Ramadhan, termasuk i'tikaf dan sahur bersama.",
+  "Qurban kolektif setiap Idul Adha, serta penyaluran infaq dan zakat.",
+  "Pembinaan jamaah lewat Majelis Taklim Al-Istiqomah, Remaja Masjid IRMAL, dan TPA."]};
+var KONTAK_MJ=MAJELIS.kontak,FAQ_MJ=MAJELIS.faq,FAQ_MS=null;
+function faqMasjid(){
+  if(FAQ_MS)return FAQ_MS;
+  var buang=["Kapan dan di mana pengajian diadakan?","Mengapa pengajian libur pada bulan tertentu?","Bagaimana menyimpan lembar omzet arisan? Apakah aman?","Bagaimana mendaftarkan usaha saya?","Apakah pemesanan usaha jamaah dilakukan lewat aplikasi?","Mengapa laporan kas tidak menampilkan rincian?"];
+  var ganti="Data apa saja yang dikumpulkan aplikasi ini?";
+  var dasar=FAQ_MJ.filter(function(f){return buang.indexOf(f.q)<0}).map(function(f){
+    return f.q===ganti?{q:f.q,a:"Saat Anda hanya membaca, tidak ada data pribadi yang dikumpulkan. Konfirmasi infaq dan pesan ke pengurus dikirim lewat aplikasi WhatsApp di ponsel Anda sendiri, bukan lewat server aplikasi."}:f});
+  FAQ_MS=[
+   {q:"Apa saja yang ada di aplikasi masjid ini?",a:"Tab Ibadah berisi jadwal shalat, arah kiblat, tasbih, tahlil dan yasin, doa harian, dan kalender. Tab Informasi berisi pengumuman dan kontak pengurus. Tab Keuangan berisi infaq, qurban kolektif, dan zakat. Unit Majelis Taklim bisa dibuka lewat Ganti unit di menu titik tiga, sedangkan Remaja Masjid dan TPA masih disiapkan."},
+   {q:"Bagaimana cara berinfaq atau menyalurkan zakat?",a:"Buka tab Keuangan. Untuk infaq, transfer ke rekening atau pindai QRIS masjid, lalu beri kabar ke pengurus lewat tombol konfirmasi WhatsApp. Untuk zakat, aplikasi menampilkan besaran dan total terkumpul saja, tanpa nama pemberi maupun penerima."},
+   {q:"Bagaimana cara ikut qurban kolektif?",a:"Buka tab Keuangan lalu pilih Qurban untuk melihat kelompok sapi dan peserta kambing. Untuk ikut, ketuk tombol Hubungi pengurus di halaman itu."}
+  ].concat(dasar);
+  return FAQ_MS}
+function tukarUnit(m){MAJELIS.kontak=m?MAS.kontak:KONTAK_MJ;MAJELIS.faq=m?faqMasjid():FAQ_MJ}
+
+var hubAsli=R.hubungi;
+R.hubungi=function(){
+  if(!mm()||MAS.kontak.length)return hubAsli();
+  var n=waNum(INFAQ.wa),pb=document.getElementById("pb-hubungi");
+  pb.innerHTML='<p class="note2" style="text-align:left;padding:0 2px">Ada pertanyaan atau keperluan? Hubungi pengurus masjid.</p>'+
+   (n?'<div class="pc kont"><div class="top2">'+avFoto(null,I(IC.user))+'<div><small>Pengurus masjid</small><b>'+esc(MAS.nama)+'</b><div class="u">Infaq, kegiatan, dan keperluan lainnya</div></div></div><div class="ct"><a class="btn2 pri" href="https://wa.me/'+n+'" target="_blank" rel="noopener">'+I(IC.hubung)+'WhatsApp</a><a class="btn2 sec" href="tel:+'+n+'">'+I(IC.tel)+'Telepon</a></div></div>'
+    :'<div class="pc"><p>Kontak pengurus masjid belum tersedia di aplikasi. Silakan tanyakan langsung kepada pengurus di masjid.</p></div>')};
+
+buatHalaman("tmasjid","Tentang masjid",function(pb){
+  var pg=MAS.pengurus.map(function(x){return '<div class="vrow"><span>'+esc(x.j||"")+'</span><b>'+esc(x.n||"")+'</b></div>'}).join("");
+  pb.innerHTML=hero(esc(MAS.nama),"Serua, Bojongsari, Kota Depok")+
+   (MAS.alamat?'<div class="pc"><h3>Alamat</h3><p>'+esc(MAS.alamat)+'</p><div class="aksi" style="margin-top:12px"><a class="btn2 pri" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(MAS.alamat)+'" target="_blank" rel="noopener">'+I(IC.pin)+'Buka di peta</a><button type="button" class="btn2 sec" id="tm-salin">'+I(IC.copy)+'Salin alamat</button></div></div>':"")+
+   (MAS.sejarah.length?'<div class="pc"><h3>Sekilas masjid</h3>'+MAS.sejarah.map(function(t){return '<p>'+esc(t)+'</p>'}).join("")+'</div>':"")+
+   (pg?'<div class="pc"><h3>Susunan pengurus</h3>'+pg+'</div>':"")+
+   '<div class="pc"><h3>Kegiatan</h3><ul class="kb-tips">'+MAS.kegiatan.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul></div>'+
+   '<button type="button" class="lnk" data-page="hubungi">Hubungi pengurus'+CV+'</button>';
+  var sl=document.getElementById("tm-salin");
+  if(sl)sl.onclick=function(){try{navigator.clipboard.writeText(MAS.alamat).then(function(){say("Alamat disalin")},function(){say("Tidak bisa menyalin dari perangkat ini")})}catch(e){say("Tidak bisa menyalin dari perangkat ini")}}});
+
 /* ---- penanganan layar pilihan ---- */
 ov.addEventListener("click",function(e){var b=e.target.closest(".unit-b");if(!b)return;var u=b.dataset.unit;
   if(u==="majelis"||u==="masjid"){simpan(u);setMode(u);tutup();return}
@@ -3848,7 +3897,11 @@ var dr=document.getElementById("drawer"),db=dr&&dr.querySelector(".db");
 if(db){var k=document.createElement("div");k.id="unitKartu";k.innerHTML='<div><small>Unit saat ini</small><b></b></div><button type="button">Ganti unit</button>';
   k.querySelector("b").textContent=NAMA[ambil()]||NAMA.majelis;
   k.querySelector("button").addEventListener("click",function(){var cb=document.getElementById("closeBtn");if(cb)cb.click();setTimeout(function(){tampil(true)},60)});
-  db.parentNode.insertBefore(k,db)}
+  db.parentNode.insertBefore(k,db);
+  var gm=document.createElement("div");gm.className="dg";gm.id="dg-mas";gm.setAttribute("role","group");gm.setAttribute("aria-labelledby","dg-mas-t");
+  gm.innerHTML='<span class="dt" id="dg-mas-t">Masjid</span><button class="mi" type="button" data-page="tmasjid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 7h18z"/></svg>Tentang masjid</button>';
+  db.insertBefore(gm,db.firstChild);
+  gm.querySelector("button").onclick=function(){menu(false);setTimeout(function(){back=mb;openPage("tmasjid")},120)}}
 
 setMode(ambil()||"");
 if((window.__unit||ambil())==="")tampil(false);

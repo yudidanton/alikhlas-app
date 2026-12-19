@@ -881,6 +881,43 @@ html:not(.mm) #tabsM{display:none}
 .mm-tx span{font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
 .mm-cv{flex:none;width:20px;height:20px;color:var(--muted)}
 .mm-row:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+html.mm .hero2 .lg{display:none}
+html.mm .mm-hide{display:none!important}
+#qbKartu{margin:16px 0}#qbKartu[hidden]{display:none}
+html:not(.mm) #qbKartu{display:none}
+.mm-chips{display:flex;gap:10px}
+.mm-chips button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:calc(16px*var(--fc));cursor:pointer}
+.mm-chips button[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:#fff;font-weight:700}
+.mm-bt{margin:10px 0 0;font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}.mm-bt b{color:var(--ink)}
+.mm-sub{display:flex;border-bottom:1px solid var(--line)}
+.mm-sub button{flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:calc(16px*var(--fc));cursor:pointer}
+.mm-sub button[aria-selected="true"]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
+.mm-tiles{display:flex;gap:10px}
+.mm-tile{flex:1;box-sizing:border-box;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.mm-tl{font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
+.mm-tv{font-size:calc(18px*var(--fc));line-height:1.35;font-weight:700;color:var(--green)}
+.mm-bar{flex:1;min-width:40px;height:10px;border-radius:5px;background:rgba(15,77,47,.12);overflow:hidden}
+.mm-bar i{display:block;height:10px;background:var(--green)}
+.mm-kel+.mm-kel{border-top:1px solid var(--line)}
+.mm-kb{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mm-kl{flex:none;min-width:104px;font-weight:600;font-size:calc(16px*var(--fc))}
+.mm-kl.baru{color:var(--muted)}
+.mm-kc{flex:none;min-width:36px;text-align:right;font-weight:700;font-size:calc(16px*var(--fc))}
+.mm-kb svg{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s}
+.mm-kb[aria-expanded="true"] svg{transform:rotate(180deg)}
+.mm-kb:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.mm-kd{padding:2px 0 10px}
+.mm-mrow{display:flex;align-items:center;gap:10px;min-height:32px}
+#kfDlg{position:fixed;inset:0;z-index:96;background:rgba(32,41,35,.5);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-family:var(--font)}
+#kfDlg[hidden]{display:none}
+#kfDlg .kf-p{box-sizing:border-box;width:100%;max-width:var(--maxw);max-height:92%;overflow-y:auto;background:var(--surface);color:var(--ink);border-radius:20px 20px 0 0;padding:12px 20px max(24px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+#kfDlg .ui-h{align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line);margin-bottom:6px}
+#kfDlg h2{margin:0;font-size:calc(22px*var(--fc));line-height:1.3;color:var(--green)}
+#kfDlg .kf-tag{align-self:flex-start;font-size:calc(14px*var(--fc));font-weight:600;color:var(--green);background:rgba(15,77,47,.10);border-radius:8px;padding:2px 10px}
+#kfDlg .kf-note{margin:0;font-size:calc(14px*var(--fc));line-height:1.45;color:var(--muted)}
+#kfDlg .kf-ok{min-height:52px;border:0;border-radius:14px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:calc(16px*var(--fc));cursor:pointer}
+#kfDlg .kf-x{min-height:44px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:calc(16px*var(--fc));cursor:pointer}
+#kfDlg button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -3545,10 +3582,10 @@ function tutupInfo(){inf.hidden=true;var u=inf.dataset.u,b=u&&ov.querySelector('
 var tJ=document.querySelector("header.top .ttl h1"),judulAsli=tJ?tJ.textContent:"";
 var tM=document.querySelector("#mini b"),miniAsli=tM?tM.textContent:"";
 function setMode(u){var m=(u==="masjid");html.classList.toggle("mm",m);if(tJ)tJ.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli;if(tM)tM.textContent=m?"Masjid Jami' Al-Ikhlas":miniAsli;[].forEach.call(document.querySelectorAll(".pa-home .pn"),function(e){e.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli});
-  document.querySelectorAll(".page.open").forEach(shut);back=null;scrollTo(0,0);sinkron()}
+  document.querySelectorAll(".page.open").forEach(shut);back=null;scrollTo(0,0);sinkronMasjid(m);sinkron()}
 function baris(ic,judul,ket,page,soon){return '<button class="mm-row'+(soon?' soon':'')+'" '+(page?'data-page="'+page+'"':'data-soon="'+judul+'"')+'><span class="mm-ic">'+ic+'</span><span class="mm-tx"><b>'+judul+'</b><span>'+ket+'</span></span>'+(soon?'':CV)+'</button>'}
 function ikat(pb){pb.querySelectorAll("[data-soon]").forEach(function(b){b.onclick=function(){info(b.dataset.soon,"")}})}
-var IC={
+var MIK={
  hati:ik('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
  zakat:ik('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>'),
  jam:ik('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
@@ -3570,35 +3607,31 @@ function buatHalaman(id,judul,render){
   var awal=document.getElementById("pg-profil")||kas;awal.parentNode.insertBefore(s,awal); /* diletakkan SEBELUM halaman lain: tombol Kembali aplikasi menutup halaman terbuka yang paling akhir di urutan dokumen */
   R[id]=function(){render(pb);ikat(pb)};
   if(window.MutationObserver)new MutationObserver(sinkron).observe(s,{attributes:true,attributeFilter:["class"]})}
-buatHalaman("mkeuangan","Keuangan",function(pb){
-  pb.innerHTML='<p class="mm-intro">Infaq, donasi, qurban, dan zakat masjid.</p><div class="mm-list">'+
-   baris(IC.hati,"Infaq, Donasi, dan Qurban","Rekening dan QRIS masjid, program donasi, dan qurban","infaq")+
-   baris(IC.zakat,"Zakat","Zakat fitrah, zakat mal, dan fidyah. Segera hadir.","",true)+'</div>'});
 buatHalaman("mibadah","Ibadah",function(pb){
   pb.innerHTML='<div class="mm-list">'+
-   baris(IC.jam,"Jadwal salat","Waktu salat hari ini dan kalender imsakiyah","sholat")+
-   baris(IC.kiblat,"Arah kiblat","Penunjuk arah kiblat dari lokasi Anda","kiblat")+
-   baris(IC.tasbih,"Tasbih digital","Penghitung dzikir","tasbih")+
-   baris(IC.buku,"Tahlil dan Yasin","Bacaan lengkap","tahlil")+
-   baris(IC.doa,"Doa harian","Kumpulan doa sehari-hari","doa")+
-   baris(IC.kal,"Kalender","Kalender Hijriyah dan hari besar","kalender")+'</div>'});
+   baris(MIK.jam,"Jadwal salat","Waktu salat hari ini dan kalender imsakiyah","sholat")+
+   baris(MIK.kiblat,"Arah kiblat","Penunjuk arah kiblat dari lokasi Anda","kiblat")+
+   baris(MIK.tasbih,"Tasbih digital","Penghitung dzikir","tasbih")+
+   baris(MIK.buku,"Tahlil dan Yasin","Bacaan lengkap","tahlil")+
+   baris(MIK.doa,"Doa harian","Kumpulan doa sehari-hari","doa")+
+   baris(MIK.kal,"Kalender","Kalender Hijriyah dan hari besar","kalender")+'</div>'});
 buatHalaman("minfo","Informasi",function(pb){
   pb.innerHTML='<div class="mm-list">'+
-   baris(IC.info,"Informasi dan pengumuman","Kabar terbaru dari pengurus","informasi")+
-   baris(IC.telp,"Hubungi pengurus","Kontak pengurus masjid","hubungi")+
-   baris(IC.info,"Tentang aplikasi","Versi dan keterangan aplikasi","tentang")+'</div>'});
+   baris(MIK.info,"Informasi dan pengumuman","Kabar terbaru dari pengurus","informasi")+
+   baris(MIK.telp,"Hubungi pengurus","Kontak pengurus masjid","hubungi")+
+   baris(MIK.info,"Tentang aplikasi","Versi dan keterangan aplikasi","tentang")+'</div>'});
 
 /* halaman bawaan yang dibuka dari tab Masjid memakai mekanisme halaman bersarang aplikasi (SUBP): tab asal tetap terbuka di bawahnya, sehingga Kembali mendarat di tab itu */
-[["mkeuangan",["infaq"]],["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
+[["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
 var asal=document.querySelector("nav.tabs"),tabsM=document.createElement("nav");
 tabsM.className="tabs";tabsM.id="tabsM";tabsM.setAttribute("aria-label","Navigasi masjid");
 var icB=asal&&asal.querySelector(".tab svg")?asal.querySelector(".tab svg").outerHTML:ik('<path d="M4 11l8-7 8 7v9H4z"/>');
 tabsM.innerHTML='<button class="tab" data-m="beranda">'+icB+'Beranda</button>'+
-  '<button class="tab" data-m="keuangan" data-id="mkeuangan">'+IC.zakat+'Keuangan</button>'+
+  '<button class="tab" data-m="keuangan" data-id="infaq">'+MIK.zakat+'Keuangan</button>'+
   '<button class="tab" data-m="ibadah" data-id="mibadah">'+ik('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')+'Ibadah</button>'+
-  '<button class="tab" data-m="informasi" data-id="minfo">'+IC.info+'Informasi</button>';
+  '<button class="tab" data-m="informasi" data-id="minfo">'+MIK.info+'Informasi</button>';
 if(asal)asal.parentNode.insertBefore(tabsM,asal.nextSibling);
-var PETA={mkeuangan:"keuangan",mibadah:"ibadah",minfo:"informasi"};
+var PETA={infaq:"keuangan",mibadah:"ibadah",minfo:"informasi"};
 function sinkron(){var op=[].slice.call(document.querySelectorAll(".page.open")),k="beranda",i,m;if(op.length){k=null;for(i=op.length-1;i>=0;i--){m=PETA[op[i].id.slice(3)];if(m){k=m;break}}}
   [].forEach.call(tabsM.querySelectorAll(".tab"),function(t){if(k&&t.dataset.m===k)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")})}
 [].forEach.call(tabsM.querySelectorAll(".tab"),function(t){t.addEventListener("click",function(){
@@ -3606,6 +3639,153 @@ function sinkron(){var op=[].slice.call(document.querySelectorAll(".page.open"))
   else{back=t;openPage(t.dataset.id)}})});
 if(window.MutationObserver){var mo=new MutationObserver(sinkron);[].forEach.call(document.querySelectorAll(".page"),function(p){mo.observe(p,{attributes:true,attributeFilter:["class"]})})}
 sinkron();
+
+/* ---- Keuangan masjid: Infaq (masjid/sosial), Qurban, Zakat, lembar konfirmasi, kartu Qurban di Beranda ----
+   Hanya berlaku di sisi Masjid. Di sisi Majelis, semua fungsi bawaan berjalan seperti semula. */
+var el=function(i){return document.getElementById(i)},mm=function(){return html.classList.contains("mm")};
+var untukI="masjid",zkTab="fitrah";
+MIK.dok=ik('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>');
+var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+function hero(t,p){return '<div class="hero2"><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'}
+function fmt(v,suf){if(v===""||v==null)return"";return typeof v==="number"?rp(v)+(suf||""):String(v)}
+function rekHtml(){var rk=INFAQ.rekening||[];return rk.length?'<h3>Transfer ke rekening</h3>'+rk.map(function(r,i){return '<div class="iq-bank"><span class="iq-bn">'+esc(r.bank)+'</span><span class="iq-no">'+esc(r.no)+'</span><span class="iq-an">a.n. '+esc(r.an)+'</span><button type="button" class="iq-cp" data-i="'+i+'">'+I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')+'Salin nomor</button></div>'}).join(""):""}
+function qrisHtml(){return INFAQ.qris?'<h3>QRIS</h3><button type="button" class="iq-qr" id="iqQr" aria-label="Perbesar kode QRIS">'+infqQR()+'</button><p class="note2 iq-cap">Buka aplikasi bank atau dompet digital, pilih Bayar atau Pindai, lalu arahkan ke kode ini. Ketuk kode untuk memperbesar.</p><button type="button" class="tsb-rs iq-sv" id="iqSv">'+I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')+'Simpan gambar</button>':""}
+function dokHtml(url,ket){return url&&/^https?:\/\//i.test(String(url))?'<button type="button" class="mm-row" data-dok="'+esc(url)+'"><span class="mm-ic">'+MIK.dok+'</span><span class="mm-tx"><b>Lihat dokumen</b><span>'+ket+'</span></span>'+CV+'</button>':""}
+function ikatBayar(b){
+  b.querySelectorAll(".iq-cp").forEach(function(x){x.onclick=function(){infqSalin(INFAQ.rekening[+x.dataset.i].no.replace(/\s/g,""),"Nomor rekening disalin")}});
+  if(el("iqQr")){el("iqQr").onclick=function(){el("iqQr2").innerHTML=infqQR();el("iqJd").textContent="QRIS "+INFAQ.nama;el("iqDlg").showModal()};el("iqSv").onclick=infqSimpan}
+  b.querySelectorAll("[data-dok]").forEach(function(x){x.onclick=function(){window.open(x.dataset.dok,"_blank","noopener")}})}
+
+/* --- lembar konfirmasi (nama dan nominal) --- */
+var kf=document.createElement("div");kf.id="kfDlg";kf.hidden=true;kf.setAttribute("role","dialog");kf.setAttribute("aria-modal","true");kf.setAttribute("aria-labelledby","kf-t");
+kf.innerHTML='<div class="kf-p"><span class="ui-h"></span><h2 id="kf-t">Konfirmasi</h2><span class="kf-tag" id="kf-u"></span>'+
+ '<label class="lb" for="kf-n">Nama</label><input class="fld" id="kf-n" maxlength="80" autocomplete="name" placeholder="Nama pengirim">'+
+ '<label class="dn-cb"><input type="checkbox" id="kf-s"> Samarkan sebagai Hamba Allah</label>'+
+ '<label class="lb" for="kf-j">Nominal (Rp)</label><input class="fld" id="kf-j" inputmode="numeric" maxlength="14" placeholder="Rp 0">'+
+ '<p class="kf-note">Pastikan Anda sudah mentransfer ke rekening masjid. Pesan ini hanya memberi tahu pengurus agar mudah dicocokkan.</p>'+
+ '<button type="button" id="kf-ok" class="kf-ok">Kirim lewat WhatsApp</button><button type="button" id="kf-x" class="kf-x">Batal</button></div>';
+document.body.appendChild(kf);
+var kfUntuk="",kfFokus=null;
+function kfBuka(untuk){kfUntuk=untuk;kfFokus=document.activeElement;el("kf-t").textContent="Konfirmasi";el("kf-u").textContent=untuk;el("kf-n").value="";el("kf-j").value="";el("kf-s").checked=false;kf.hidden=false;el("kf-n").focus({preventScroll:true})}
+function kfTutup(){kf.hidden=true;if(kfFokus&&kfFokus.focus)try{kfFokus.focus({preventScroll:true})}catch(e){}}
+el("kf-x").onclick=kfTutup;
+kf.addEventListener("click",function(e){if(e.target===kf)kfTutup()});
+el("kf-ok").onclick=function(){
+  var n=el("kf-n").value.trim(),j=+(el("kf-j").value.replace(/\D/g,"")||0);
+  if(!n){say("Isi nama dulu");return}
+  if(j<1000){say("Isi nominal minimal Rp1.000");return}
+  var tg=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  dnWa("Assalamu'alaikum, saya "+n+(el("kf-s").checked?" (mohon disamarkan sebagai Hamba Allah)":"")+" telah menunaikan "+kfUntuk.toLowerCase()+" sebesar Rp "+j.toLocaleString("id-ID")+" melalui transfer pada "+tg+". Mohon dicatat. Jazakumullahu khairan.");
+  kfTutup()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!kf.hidden)kfTutup()});
+
+/* --- halaman Keuangan: pengganti iqRender bawaan hanya di sisi Masjid --- */
+var iqRenderAsli=iqRender;
+iqRender=function(){
+  if(!mm()){iqRenderAsli();return}
+  iqPakai();
+  if(window.__qbBuka){IQ_TAB="qurban";window.__qbBuka=false}
+  var b=el("pb-infaq"),tabs=[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban","Qurban"],["zakat","Zakat"]]);
+  if(!tabs.some(function(x){return x[0]===IQ_TAB}))IQ_TAB="infaq";
+  b.innerHTML='<div class="seg tl-seg tl-seg'+tabs.length+'" role="group" aria-label="Pilih halaman">'+tabs.map(function(x){return '<button type="button" data-iqt="'+x[0]+'" aria-pressed="'+(IQ_TAB===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>';
+  ({infaq:iqInfaqM,donasi:dnHalaman,qurban:iqQurbanM,zakat:zakatM})[IQ_TAB]();
+  b.querySelectorAll("[data-iqt]").forEach(function(x){x.onclick=function(){IQ_TAB=x.dataset.iqt;iqRender();var n=b.querySelector('[data-iqt="'+IQ_TAB+'"]');if(n)n.focus({preventScroll:true});el("pg-infaq").scrollTop=0}});
+  bind(b)};
+
+function iqInfaqM(){
+  var b=el("iq-isi"),nm=esc(INFAQ.nama),hd=hero("Infaq",nm);
+  if(!DATA){b.innerHTML=hd+KOSONG("Data infaq belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
+  if(!(INFAQ.rekening||[]).length&&!INFAQ.qris){b.innerHTML=hd+KOSONG("Rekening dan QRIS infaq belum diisi pengurus.");return}
+  var nama=untukI==="masjid"?"Infaq masjid":"Infaq sosial",
+   ket=untukI==="masjid"?"Terima kasih atas kepedulian Anda untuk masjid kita. Infaq ini masuk ke rekening "+nm+", terpisah dari kas majelis.":"Terima kasih atas kepedulian Anda. Infaq sosial untuk membantu sesama melalui kegiatan sosial masjid, dan masuk ke rekening yang sama dengan infaq masjid.",
+   dok=dokHtml((DATA.infaq||{})["dokumen"+(untukI==="masjid"?"Masjid":"Sosial")],"Catatan transfer dan tunai (PDF)");
+  b.innerHTML=hd+'<div class="mm-chips" role="group" aria-label="Peruntukan infaq">'+[["masjid","Infaq masjid"],["sosial","Infaq sosial"]].map(function(x){return '<button type="button" data-untuk="'+x[0]+'" aria-pressed="'+(untukI===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
+   '<div class="pc"><p>'+ket+'</p></div>'+
+   (rekHtml()?'<div class="pc">'+rekHtml()+'<p class="mm-bt">Berita transfer: <b>'+nama+'</b></p></div>':'')+
+   (INFAQ.qris?'<div class="pc">'+qrisHtml()+'</div>':'')+
+   '<div class="pc"><h3>Sudah berinfaq?</h3><p>Setelah mengirim, beri kabar kepada pengurus agar mudah dicocokkan dengan catatan rekening.</p><button type="button" class="btn" id="mmKf">'+I(IC.hubung)+'Konfirmasi '+nama.toLowerCase()+' ke pengurus</button></div>'+
+   '<div class="pc iq-warn">'+I('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>')+'<p>Mohon dicek dulu nama bank dan atas namanya sebelum mengirim. Bila ragu, silakan tanya pengurus.</p></div>'+
+   (dok?'<div class="mm-list">'+dok+'</div>':'')+
+   '<p class="note2">Infaq tidak dicatat di aplikasi ini dan tidak ada nominal yang disimpan.</p>';
+  b.querySelectorAll("[data-untuk]").forEach(function(x){x.onclick=function(){untukI=x.dataset.untuk;iqInfaqM();var n=b.querySelector('[data-untuk="'+untukI+'"]');if(n)n.focus({preventScroll:true})}});
+  el("mmKf").onclick=function(){kfBuka(nama)};
+  ikatBayar(b)}
+
+/* --- Qurban: daftar kelompok ringkas, termasuk "Kelompok baru" --- */
+function qbBuka(){var t=String(QURBAN.tgl||"").slice(0,10);return!t||t>=todayJ()}
+function barHtml(n){return '<div class="mm-bar" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(n*100/QB_ISI))+'%"></i></div>'}
+function kelRow(no,n,peserta,baru){
+  var id="mmk"+no,baris=function(a,t){return '<div class="qb-r"><span class="qb-n">'+a+'</span><span>'+esc(t)+'</span></div>'},isi="";
+  if(baru)isi='<p class="note2" style="text-align:left;padding:4px 0">Belum ada peserta. Terbuka untuk pendaftar baru.</p>';
+  else{isi=peserta.map(function(t,j){return baris(j+1,t)}).join("");for(var j=n;j<QB_ISI;j++)isi+='<div class="qb-r kosong"><span class="qb-n">'+(j+1)+'</span><span>Tempat masih tersedia</span></div>'}
+  return '<div class="mm-kel"><button type="button" class="mm-kb" aria-expanded="false" aria-controls="'+id+'"><span class="mm-kl'+(baru?' baru':'')+'">'+(baru?'Kelompok baru':'Kelompok '+no)+'</span>'+barHtml(n)+'<span class="mm-kc">'+n+'/'+QB_ISI+'</span>'+CHEV+'</button><div class="mm-kd" id="'+id+'" hidden>'+isi+'</div></div>'}
+function iqQurbanM(){
+  var sp=QURBAN.sapi,kb=QURBAN.kambing,b=el("iq-isi"),jml=sp.reduce(function(a,g){return a+g.peserta.length},0),hd=hero("Qurban kolektif");
+  if(!DATA){b.innerHTML=hd+KOSONG("Data qurban belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
+  if(!QURBAN.asli){b.innerHTML=hd+KOSONG("Qurban kolektif belum diumumkan pengurus.");return}
+  var baris=function(n,t){return '<div class="qb-r"><span class="qb-n">'+n+'</span><span>'+esc(t)+'</span></div>'},
+   rows=sp.map(function(g,i){return kelRow(i+1,g.peserta.length,g.peserta)});
+  if(qbBuka())rows.push(kelRow(sp.length+1,0,[],true));
+  b.innerHTML='<div class="hero2"><h2>Qurban kolektif</h2><p>Idul Adha'+(QURBAN.tahun?" "+esc(QURBAN.tahun):"")+(QURBAN.tgl?" · "+tglPnjg(QURBAN.tgl):"")+'</p></div>'+
+   '<div class="pc"><p>Setiap Idul Adha, masjid mengadakan qurban kolektif dan jamaah dapat ikut serta. Satu ekor sapi untuk satu kelompok berisi '+QB_ISI+' orang, sedangkan satu ekor kambing untuk 1 orang.</p></div>'+
+   '<div class="pc"><div class="bs-wl"><span>Sapi</span><b>'+sp.length+' kelompok · '+jml+' peserta</b></div><div class="bs-wl"><span>Biaya sapi</span><b>'+(QURBAN.hargaSapi?rp(QURBAN.hargaSapi)+" per orang":"Belum ditetapkan")+'</b></div><div class="bs-wl"><span>Kambing</span><b>'+kb.length+' peserta</b></div><div class="bs-wl"><span>Biaya kambing</span><b>'+(QURBAN.hargaKambing?rp(QURBAN.hargaKambing)+" per orang":"Belum ditetapkan")+'</b></div></div>'+
+   '<h3 class="kas-sec">Sapi (kelompok)</h3><div class="pc">'+(rows.length?rows.join(""):'<p style="color:var(--muted)">Belum ada peserta qurban sapi.</p>')+'</div><p class="note2" style="margin-top:-6px">Ketuk kelompok untuk melihat daftar peserta.</p>'+
+   '<h3 class="kas-sec">Kambing (perorangan)</h3><div class="pc">'+(kb.length?kb.map(function(t,i){return baris(i+1,t)}).join(""):'<p style="color:var(--muted)">Belum ada peserta qurban kambing.</p>')+'</div>'+
+   '<button type="button" class="lnk" data-page="hubungi"><span>Ingin ikut? Hubungi pengurus</span>'+I(IC.chev)+'</button>'+
+   '<p class="note2">Halaman ini hanya menampilkan nama dan kelompok peserta.</p>';
+  b.querySelectorAll(".mm-kb").forEach(function(x){x.onclick=function(){var d=el(x.getAttribute("aria-controls")),o=x.getAttribute("aria-expanded")==="true";x.setAttribute("aria-expanded",String(!o));d.hidden=o}})}
+
+/* --- Zakat: fitrah, mal, fidyah. Data dari DATA.zakat (diisi pengurus lewat Sheet) --- */
+function zakatM(){
+  var b=el("iq-isi"),hd=hero("Zakat","Fitrah, mal, dan fidyah");
+  if(!DATA){b.innerHTML=hd+KOSONG("Data zakat belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
+  var z=DATA.zakat;if(!z){b.innerHTML=hd+KOSONG("Informasi zakat belum diisi pengurus.");return}
+  var T=[["fitrah","Fitrah"],["mal","Mal"],["fidyah","Fidyah"]],d=z[zkTab],nama={fitrah:"Zakat fitrah",mal:"Zakat mal",fidyah:"Fidyah"}[zkTab],
+   sub='<div class="mm-sub" role="group" aria-label="Jenis zakat">'+T.map(function(x){return '<button type="button" data-zk="'+x[0]+'" aria-selected="'+(zkTab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+  if(!d){b.innerHTML=hd+sub+KOSONG("Informasi "+nama.toLowerCase()+" belum diisi pengurus.");ikatZk(b);return}
+  var intro={fitrah:"Zakat fitrah ditunaikan sebelum salat Idul Fitri. Besarannya untuk setiap jiwa:",mal:"Zakat mal ditunaikan bila harta telah mencapai nisab dan haulnya.",fidyah:"Fidyah diberikan bagi yang tidak mampu berpuasa. Besarannya per hari:"}[zkTab],
+   rows={fitrah:[["Beras",fmt(d.beras)],["Uang",fmt(d.uang," per jiwa")],["Batas waktu",d.batas?tglPnjg(d.batas):""]],mal:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],fidyah:[["Per hari",fmt(d.perHari)]]}[zkTab].filter(function(r){return r[1]}),
+   tile=function(l,v,s){return '<div class="mm-tile"><div class="mm-tl">'+l+'</div><div class="mm-tv">'+v+'</div>'+(s?'<div class="mm-tl">'+s+'</div>':'')+'</div>'},
+   tiles=[];
+  var jm=(zkTab==="fidyah"&&d.pemberi!=null&&d.pemberi!=="")?d.pemberi:d.muzaki;
+  if(jm!=null&&jm!=="")tiles.push(tile(zkTab==="fidyah"?"Jumlah pemberi":"Jumlah muzaki",esc(jm)+" orang"));
+  var tk=fmt(zkTab==="fitrah"?d.uangTerkumpul:d.terkumpul);
+  if(tk)tiles.push(tile("Zakat terkumpul",esc(tk),zkTab==="fitrah"&&d.berasTerkumpul?esc(d.berasTerkumpul)+" beras":""));
+  var dok=dokHtml(d.dokumen,"Catatan transfer dan tunai (PDF)");
+  b.innerHTML=hd+sub+'<div class="pc"><p>'+intro+'</p>'+rows.map(function(r){return '<div class="bs-wl"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join("")+'</div>'+
+   (tiles.length?'<div class="mm-tiles">'+tiles.join("")+'</div>':'')+
+   (rekHtml()?'<div class="pc">'+rekHtml()+'<p class="mm-bt">Berita transfer: <b>'+nama+'</b></p></div>':'')+
+   (INFAQ.qris?'<div class="pc">'+qrisHtml()+'</div>':'')+
+   '<div class="pc"><button type="button" class="btn2 sec" id="mmLangsung" style="width:100%">'+I(IC.hubung)+'Serahkan langsung: hubungi pengurus</button><button type="button" class="btn" id="mmKf" style="margin-top:10px">'+I(IC.hubung)+'Konfirmasi '+nama.toLowerCase()+' ke pengurus</button></div>'+
+   (dok?'<div class="mm-list">'+dok+'</div>':'')+
+   '<p class="note2">Aplikasi hanya menampilkan total, tanpa daftar nama pemberi zakat maupun penerima.</p>';
+  ikatZk(b);
+  el("mmLangsung").onclick=function(){dnWa("Assalamu'alaikum, saya ingin menyerahkan "+nama.toLowerCase()+" secara langsung. Mohon info waktu dan tempat penyerahannya. Jazakumullahu khairan.")};
+  el("mmKf").onclick=function(){kfBuka(nama)};
+  ikatBayar(b)}
+function ikatZk(b){b.querySelectorAll("[data-zk]").forEach(function(x){x.onclick=function(){zkTab=x.dataset.zk;zakatM();var n=b.querySelector('[data-zk="'+zkTab+'"]');if(n)n.focus({preventScroll:true})}})}
+
+/* --- kartu Qurban di Beranda (sampai hari Idul Adha) --- */
+var qk=document.createElement("section"),dnk=el("dnKartu");qk.id="qbKartu";qk.setAttribute("aria-label","Qurban kolektif");qk.hidden=true;
+if(dnk)dnk.parentNode.insertBefore(qk,dnk);
+function miniRow(no,n,baru){return '<div class="mm-mrow"><span class="mm-kl'+(baru?' baru':'')+'">'+(baru?'Kelompok baru':'Kelompok '+no)+'</span>'+barHtml(n)+'<b class="mm-kc">'+n+'/'+QB_ISI+'</b></div>'}
+function qbKartuM(){
+  if(!mm()){qk.hidden=true;return}
+  iqPakai();
+  if(!QURBAN.asli||!qbBuka()){qk.hidden=true;qk.innerHTML="";return}
+  var sp=QURBAN.sapi,rows=sp.map(function(g,i){return miniRow(i+1,g.peserta.length)});rows.push(miniRow(sp.length+1,0,true));
+  qk.hidden=false;
+  qk.innerHTML='<div class="pc"><h2 class="us-h" style="margin:0">Qurban kolektif</h2><p class="note2" style="text-align:left;padding:2px 0 8px">Idul Adha'+(QURBAN.tahun?" "+esc(QURBAN.tahun):"")+(QURBAN.tgl?" · "+tglPnjg(QURBAN.tgl):"")+'</p>'+rows.join("")+'<p class="note2" style="text-align:left;padding:6px 0 0">Pendaftaran qurban masih dibuka.</p><button type="button" class="btn" id="qbBuka">Lihat dan ikut qurban</button></div>';
+  el("qbBuka").onclick=function(){window.__qbBuka=true;back=el("qbBuka");openPage("infaq")}}
+var dnKartuAsli=dnKartu;dnKartu=function(){dnKartuAsli();qbKartuM()};
+
+/* --- penyesuaian tampilan menurut mode (judul halaman, menu, kartu) --- */
+var dfAsli=null;
+function sinkronMasjid(m){
+  var pt=el("pt-infaq");if(pt)pt.textContent=m?"Keuangan":"Infaq Donasi dan Qurban";
+  [(el("dg-maj")||{}).parentNode,el("dg-kol-g"),(el("dg-pen")||{}).parentNode].forEach(function(g){if(g)g.classList.toggle("mm-hide",m)});
+  var df=document.querySelector(".df");if(df&&df.firstChild&&df.firstChild.nodeType===3){if(dfAsli===null)dfAsli=df.firstChild.nodeValue;df.firstChild.nodeValue=m?"Masjid Jami' Al-Ikhlas \u00b7 Versi ":dfAsli}
+  qbKartuM()}
 
 /* ---- penanganan layar pilihan ---- */
 ov.addEventListener("click",function(e){var b=e.target.closest(".unit-b");if(!b)return;var u=b.dataset.unit;

@@ -882,7 +882,7 @@ html:not(.mm) #tabsM{display:none}
 .mm-tx span{font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
 .mm-cv{flex:none;width:20px;height:20px;color:var(--muted)}
 .mm-row:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-html.mm .hero2 .lg{display:none}
+html.mm .hero2 .lg:not(.lm){display:none}
 html.mm .mm-hide{display:none!important}
 #qbKartu{margin:16px 0}#qbKartu[hidden]{display:none}
 html:not(.mm) #qbKartu{display:none}
@@ -920,6 +920,33 @@ html:not(.mm) #qbKartu{display:none}
 #kfDlg .kf-x{min-height:44px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:calc(16px*var(--fc));cursor:pointer}
 #kfDlg button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 html:not(.mm) #dg-mas{display:none}
+</style>
+<style id="infaq-css">
+.mm-chips3{gap:8px}
+.mm-chips3 button{padding:0 6px;line-height:1.2;white-space:normal}
+.mm-ul{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:calc(16px*var(--fc))}
+</style>
+<style id="listrik-css">
+.mm-chips.sm{gap:6px}
+.mm-chips.sm button{min-height:36px;font-size:calc(14px*var(--fc));padding:0 4px;border-radius:18px}
+.ls-lbl{font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
+.ls-id{font-size:calc(26px*var(--fc));line-height:1.3;font-weight:700;color:var(--green);letter-spacing:.5px;word-break:break-all}
+.ls-ket{margin:6px 0 0;font-size:calc(14px*var(--fc));line-height:1.45;color:var(--muted)}
+.ls-untuk{margin:10px 0 0;font-size:calc(14px*var(--fc));color:var(--muted)}.ls-untuk b{color:var(--ink)}
+.ls-ol{margin:4px 0 12px;padding-left:22px;font-size:calc(16px*var(--fc));line-height:1.6}.ls-ol li{margin-top:6px}
+.ls-bln{margin-top:12px;font-size:calc(14px*var(--fc));font-weight:700;color:var(--muted)}
+.ls-r{padding:10px 0;border-top:1px solid var(--line)}
+.ls-r1,.ls-r2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ls-r1{font-size:calc(16px*var(--fc));line-height:1.4}.ls-r1 span{font-weight:600}
+.ls-r2{margin-top:2px;font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
+.ls-chip{font-size:calc(13px*var(--fc));line-height:1.3;font-weight:600;border-radius:8px;padding:2px 8px;white-space:nowrap;background:var(--chip);color:var(--ink)}
+.ls-chip.ls-masuk{background:rgba(15,77,47,.12);color:var(--green)}
+.ls-chip.ls-baru{background:#F6DDD8;color:#8A2B1F}
+.ls-tok{margin-top:6px;font-size:calc(14px*var(--fc));color:var(--muted)}.ls-tok b{color:var(--ink);letter-spacing:1px}
+.lnk-k{min-height:40px;padding:0 4px;border:0;background:transparent;color:var(--green);font:inherit;font-weight:700;font-size:calc(14px*var(--fc));cursor:pointer}
+.ls-act{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ls-act[hidden]{display:none}
+.ls-act .btn2{width:100%}
+.ls-hapus{color:#8A2B1F}
 </style>
 </head>
 <body>
@@ -1564,8 +1591,8 @@ document.querySelectorAll('[data-go="Pasang aplikasi"]').forEach(b=>b.onclick=e=
 const say=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)};
 $("shareBtn").onclick=async e=>{e.preventDefault();menu(false);
 const url=/^https?:$/.test(location.protocol)?location.href.split("#")[0]:"";
-const text="Aplikasi Majelis Taklim Al-Istiqomah: jadwal shalat, info kajian, dan arisan."+(url?" Buka: "+url:"");
-try{if(navigator.share){await navigator.share({title:"Al-Istiqomah",text,url:url||undefined});return}
+const mjd=document.documentElement.classList.contains("mm"),text=(mjd?"Aplikasi Masjid Jami' Al-Ikhlas: jadwal shalat, informasi, infaq, qurban, dan zakat.":"Aplikasi Majelis Taklim Al-Istiqomah: jadwal shalat, info kajian, dan arisan.")+(url?" Buka: "+url:"");
+try{if(navigator.share){await navigator.share({title:mjd?"Al-Ikhlas":"Al-Istiqomah",text,url:url||undefined});return}
 await navigator.clipboard.writeText(text);say("Teks undangan disalin. Silakan tempel ke WhatsApp.")}catch(err){if(!err||err.name!=="AbortError")say("Tidak bisa membagikan dari perangkat ini")}};
 function tema(m){const r=document.documentElement;if(m==="light"||m==="dark")r.dataset.theme=m;else{delete r.dataset.theme;m="auto"}K("tema",m);document.querySelectorAll("[data-tema]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tema===m)))}
 document.querySelectorAll("[data-tema]").forEach(b=>b.onclick=()=>tema(b.dataset.tema));tema(K("tema")||"auto");
@@ -1641,7 +1668,7 @@ Object.assign(IC,{hubung:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',tel:'<path
 const waNum=h=>{let d=String(h).replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);return d.length>=10&&d.length<=15?d:""};
 function renderHubungi(){const K2=MAJELIS.kontak;$("pb-hubungi").innerHTML=`<p class="note2" style="text-align:left;padding:0 2px">Ada pertanyaan atau keperluan? Hubungi pengurus melalui kontak di bawah ini.</p>`+
  K2.map(k=>{const n=waNum(k.hp),ok=!!n;return `<div class="pc kont"><div class="top2">${avFoto(k.f,I(IC.user))}<div><small>${esc(k.j)}</small><b>${esc(k.n)}</b><div class="u">${esc(k.u)}</div></div></div>
- <small>${ok?esc(k.hp):esc(k.hp)}</small><div class="ct"><a class="btn2 pri" ${ok?`href="https://wa.me/${n}" target="_blank" rel="noopener"`:'aria-disabled="true" role="link"'}>${I(IC.hubung)}WhatsApp</a><a class="btn2 sec" ${ok?`href="tel:+${n}"`:'aria-disabled="true" role="link"'}>${I(IC.tel)}Telepon</a></div></div>`}).join("")}
+ <small>${ok?esc(k.hp):"Nomor belum tersedia"}</small><div class="ct"><a class="btn2 pri" ${ok?`href="https://wa.me/${n}" target="_blank" rel="noopener"`:'aria-disabled="true" role="link"'}>${I(IC.hubung)}WhatsApp</a><a class="btn2 sec" ${ok?`href="tel:+${n}"`:'aria-disabled="true" role="link"'}>${I(IC.tel)}Telepon</a></div></div>`}).join("")}
 function renderBantuan(){$("pb-bantuan").innerHTML=`<div class="pc">${MAJELIS.faq.map(f=>`<details class="faq"><summary>${esc(f.q)}${I(IC.chev)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div><div class="pc" style="text-align:center"><b style="display:block;margin-bottom:10px">Pertanyaan Anda belum terjawab?</b><button class="btn2 sec" style="width:100%" data-page="hubungi">${I(IC.hubung)}Hubungi pengurus</button></div>`}
 function renderMasukan(){let kat="Saran";const tujuan=MAJELIS.kontak.find(k=>/^Ketua/.test(k.j))||(waNum(INFAQ.wa)?{n:"pengurus masjid",hp:INFAQ.wa}:null),ok=!!(tujuan&&waNum(tujuan.hp));$("pb-masukan").innerHTML=
  `<div class="pc"><span class="lb">Jenis masukan</span><div class="chips3" style="margin-top:10px">${["Saran","Laporan masalah","Pertanyaan"].map((c,i)=>`<button data-kat="${c}" aria-pressed="${i===0}">${c}</button>`).join("")}</div>
@@ -1957,7 +1984,9 @@ const BUKU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const KOSONG=t=>`<p class="note2" style="padding:20px 8px">${t}</p>`;
 const JN={undangan:"Undangan",duka:"Duka"};
 const infoAktif=x=>{const t=String(x.tayang_sampai||"").slice(0,10);return !t||t>=todayJ()};
-const infoUrut=(aktif)=>{const r=((DATA&&DATA.informasi)||[]).map((x,i)=>[x,i]).filter(a=>infoAktif(a[0])===aktif);return aktif?r.filter(a=>a[0].penting==="ya").concat(r.filter(a=>a[0].penting!=="ya")):r};
+/* Unit tujuan informasi: kosong = otomatis (duka hanya majelis, selainnya untuk keduanya), semua, majelis, atau masjid */
+const infoTampil=x=>{const u=String(x.unit||"").toLowerCase()||(x.jenis==="duka"?"majelis":"semua");return u==="semua"||u===(document.documentElement.classList.contains("mm")?"masjid":"majelis")};
+const infoUrut=(aktif)=>{const r=((DATA&&DATA.informasi)||[]).map((x,i)=>[x,i]).filter(a=>infoTampil(a[0])&&infoAktif(a[0])===aktif);return aktif?r.filter(a=>a[0].penting==="ya").concat(r.filter(a=>a[0].penting!=="ya")):r};
 const jamFmt=j=>{const m=String(j||"").match(/(\d{1,2})[:.](\d{2})/);return m?m[1].padStart(2,"0")+"."+m[2]:""};
 const hariTgl=g=>{try{return new Intl.DateTimeFormat("id-ID",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(D(String(g).slice(0,10)))}catch(e){return""}};
 const acaraTeks=x=>[hariTgl(x.acara_tgl),jamFmt(x.acara_jam)&&jamFmt(x.acara_jam)+" WIB",ringkas(x.acara_tempat)].filter(Boolean).join(" · ");
@@ -2017,7 +2046,7 @@ function isiBeranda(){
  if(Array.isArray(DATA.artikel)){const L=$("artRail"),r=DATA.artikel.slice(0,6);L.innerHTML=r.length?r.map(artKartu).join(""):`<div class="card" style="padding:4px 8px">${KOSONG("Belum ada kajian.")}</div>`;ikatKonten(L)}}
 let IF_F="";
 R.informasi=function(){IF_F="";ifRender()};
-function ifRender(){const r=DATA&&DATA.informasi,b=$("pb-informasi");
+function ifRender(){const r=DATA&&Array.isArray(DATA.informasi)?DATA.informasi.filter(infoTampil):DATA&&DATA.informasi,b=$("pb-informasi");
  if(!Array.isArray(r)){b.innerHTML=`${KOSONG("Informasi belum dapat dimuat. Periksa sambungan internet lalu coba lagi.")}<button type="button" class="btn2 sec mt-ulang" data-ulang>Coba lagi</button>`;return}
  if(!r.length){b.innerHTML=KOSONG("Belum ada informasi.");return}
  const jns=[["","Semua"],["pengumuman","Pengumuman"],["undangan","Undangan"],["duka","Duka"]].filter((o,k,arr)=>!o[0]||r.some(x=>(x.jenis||"pengumuman")===o[0]));
@@ -2346,9 +2375,9 @@ Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M9 21H5a2 2 
 const ADM={tok:null,nama:"",peran:null,t:0,view:"menu",data:null,dt:0,form:null};
 const ADM_MS=21000*1000;
 /* Bagian panel -> peran yang disyaratkan (server tetap memeriksa; ini hanya untuk menyembunyikan menu). peran null = belum diketahui, tampilkan semua. */
-const ADM_PERLU={giliran:"arisan",lokasi:"arisan",informasi:"artikel",artikel:"artikel",kiriman:"verifikator",usaha:"usaha",anggota:"usaha",libur:"arisan",aturan:"arisan",kas:"kas",profil:"super",infaq:"kas",qurban:"kas",donasi:"kas",tentangArisan:"arisan",tentangKas:"kas"};
+const ADM_PERLU={giliran:"arisan",lokasi:"arisan",informasi:"informasi",artikel:"artikel",kiriman:"verifikator",usaha:"usaha",anggota:"usaha",libur:"arisan",aturan:"arisan",kas:"kas",profil:"super",infaq:"kas",qurban:"kas",donasi:"kas",tentangArisan:"arisan",tentangKas:"kas"};
 Object.assign(IC,{dompet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>'});
-const admBoleh=p=>!Array.isArray(ADM.peran)||ADM.peran.includes("super")||ADM.peran.includes(p)||(p==="verifikator"&&ADM.peran.includes("artikel"));
+const admBoleh=p=>!Array.isArray(ADM.peran)||ADM.peran.includes("super")||ADM.peran.includes(p)||(p==="verifikator"&&ADM.peran.includes("artikel"))||(p==="informasi"&&(ADM.peran.includes("artikel")||ADM.peran.includes("masjid")));
 try{const s=JSON.parse(localStorage.getItem("adm")||"null");if(s&&s.tok&&Date.now()-s.t<ADM_MS)Object.assign(ADM,{tok:s.tok,nama:String(s.nama||""),peran:Array.isArray(s.peran)?s.peran:null,t:s.t})}catch(e){}
 function admSimpan(){try{if(ADM.tok)localStorage.setItem("adm",JSON.stringify({tok:ADM.tok,nama:ADM.nama,peran:ADM.peran,t:ADM.t}));else localStorage.removeItem("adm")}catch(e){}}
 function admLabel(){const sp=document.querySelector('#drawer [data-page="login"] span');if(!sp)return;
@@ -2537,7 +2566,7 @@ function admFormLokasi(b,t){const f=ADM.form;t.textContent="Atur lokasi pekan";
 
 /* ---------- Informasi & Artikel ---------- */
 const ADM_ITEM={
- informasi:{judul:"Informasi",tambah:"Tambah informasi",simpan:"simpanInformasi",hapus:"hapusInformasi",f:[["judul","Judul","text",120],["jenis","Jenis informasi","sel",[["","Pengumuman"],["undangan","Undangan"],["duka","Duka"]]],["penting","Penandaan","sel",[["","Biasa"],["ya","Penting (tampil paling atas)"]]],["foto","Gambar undangan atau pengumuman (boleh dikosongkan; bila hanya gambar, teks tidak wajib diisi)","url",400],["isi","Isi informasi (boleh dikosongkan bila sudah ada gambar)","area",5000],["acara_tgl","Tanggal acara (khusus undangan; boleh dikosongkan bila undangan berupa gambar)","tgl"],["acara_jam","Jam acara (khusus undangan, boleh dikosongkan)","jam"],["acara_tempat","Tempat acara (khusus undangan, boleh dikosongkan)","text",160],["tayang_sampai","Tampil sampai tanggal (boleh dikosongkan)","tgl"]]},
+ informasi:{judul:"Informasi",tambah:"Tambah informasi",simpan:"simpanInformasi",hapus:"hapusInformasi",f:[["judul","Judul","text",120],["jenis","Jenis informasi","sel",[["","Pengumuman"],["undangan","Undangan"],["duka","Duka"]]],["penting","Penandaan","sel",[["","Biasa"],["ya","Penting (tampil paling atas)"]]],["unit","Tampil di","sel",[["","Otomatis (duka hanya di majelis)"],["semua","Masjid dan majelis"],["majelis","Majelis saja"],["masjid","Masjid saja"]]],["foto","Gambar undangan atau pengumuman (boleh dikosongkan; bila hanya gambar, teks tidak wajib diisi)","url",400],["isi","Isi informasi (boleh dikosongkan bila sudah ada gambar)","area",5000],["acara_tgl","Tanggal acara (khusus undangan; boleh dikosongkan bila undangan berupa gambar)","tgl"],["acara_jam","Jam acara (khusus undangan, boleh dikosongkan)","jam"],["acara_tempat","Tempat acara (khusus undangan, boleh dikosongkan)","text",160],["tayang_sampai","Tampil sampai tanggal (boleh dikosongkan)","tgl"]]},
  libur:{judul:"Libur nasional",tambah:"Tambah hari libur",simpan:"simpanLibur",hapus:"hapusLibur",f:[["judul","Nama hari libur","text",80],["jenis","Jenis","sel",[["libur","Libur nasional"],["cuti","Cuti bersama"]]]]},
  artikel:{judul:"Kajian",tambah:"Tambah kajian",simpan:"simpanArtikel",hapus:"hapusArtikel",f:[["judul","Judul","text",120],["penulis","Ustadz atau pemateri (boleh dikosongkan)","text",80],["jenis","Jenis kajian, misalnya Malam Jumat (boleh dikosongkan)","text",40],["ringkasan","Ringkasan singkat (boleh dikosongkan)","area",600],["isi","Isi kajian lengkap (boleh dikosongkan; pisahkan paragraf dengan baris kosong)","area",20000],["foto","Tautan foto sampul (boleh dikosongkan; kosong = thumbnail YouTube bila ada)","url",400],["galeri","Galeri foto (boleh dikosongkan): tempel tautan Google Drive, satu tautan per baris, maksimal 8","area",2000],["audio","Tautan audio langsung berkas .mp3 atau .m4a (boleh dikosongkan)","url",400],["link","Tautan kajian atau YouTube (boleh dikosongkan, harus diawali https://)","url",300],["status","Status","sel",[["tayang","Tayang"],["menunggu","Menunggu verifikasi"],["ditolak","Ditolak"]]],["alasan","Alasan penolakan (bila ditolak, boleh dikosongkan)","text",160]]}};
 function admListItem(b,t){const k=ADM.view,C=ADM_ITEM[k],r=(ADM.data[k]||[]).slice();t.textContent=C.judul;if(k==="artikel")r.sort((a,b)=>(a.status==="menunggu"?0:1)-(b.status==="menunggu"?0:1));
@@ -3583,7 +3612,7 @@ function tutupInfo(){inf.hidden=true;var u=inf.dataset.u,b=u&&ov.querySelector('
 /* ---- sisi Masjid ---- */
 var tJ=document.querySelector("header.top .ttl h1"),judulAsli=tJ?tJ.textContent:"";
 var tM=document.querySelector("#mini b"),miniAsli=tM?tM.textContent:"";
-function setMode(u){var m=(u==="masjid");html.classList.toggle("mm",m);document.title=(u==="majelis")?"MT. Al-Istiqomah \u00b7 Beranda":"Masjid Jami' Al-Ikhlas \u00b7 Beranda";tukarUnit(m);var lgH=document.querySelector("header.top .logo");if(lgH)lgH.setAttribute("aria-label",m?"Logo Masjid Jami' Al-Ikhlas":"Logo Majelis Taklim Al-Istiqomah");if(tJ)tJ.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli;if(tM)tM.textContent=m?"Masjid Jami' Al-Ikhlas":miniAsli;[].forEach.call(document.querySelectorAll(".pa-home .pn"),function(e){e.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli});
+function setMode(u){var m=(u==="masjid");html.classList.toggle("mm",m);document.title=(u==="majelis")?"MT. Al-Istiqomah \u00b7 Beranda":"Masjid Jami' Al-Ikhlas \u00b7 Beranda";tukarUnit(m);try{isiBeranda()}catch(e){}var pv=document.querySelector("#pg-pengaturan .prev");if(pv){if(!pv.dataset.a)pv.dataset.a=pv.textContent;pv.textContent=m?"Shalat berjamaah di Masjid Jami' Al-Ikhlas. Ukuran teks dan tampilan yang Anda pilih berlaku di seluruh aplikasi.":pv.dataset.a}var lgH=document.querySelector("header.top .logo");if(lgH)lgH.setAttribute("aria-label",m?"Logo Masjid Jami' Al-Ikhlas":"Logo Majelis Taklim Al-Istiqomah");if(tJ)tJ.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli;if(tM)tM.textContent=m?"Masjid Jami' Al-Ikhlas":miniAsli;[].forEach.call(document.querySelectorAll(".pa-home .pn"),function(e){e.textContent=m?"Masjid Jami' Al-Ikhlas":judulAsli});
   document.querySelectorAll(".page.open").forEach(shut);back=null;scrollTo(0,0);sinkronMasjid(m);sinkron()}
 function baris(ic,judul,ket,page,soon){return '<button class="mm-row'+(soon?' soon':'')+'" '+(page?'data-page="'+page+'"':'data-soon="'+judul+'"')+'><span class="mm-ic">'+ic+'</span><span class="mm-tx"><b>'+judul+'</b><span>'+ket+'</span></span>'+(soon?'':CV)+'</button>'}
 function ikat(pb){pb.querySelectorAll("[data-soon]").forEach(function(b){b.onclick=function(){info(b.dataset.soon,"")}})}
@@ -3649,7 +3678,7 @@ var el=function(i){return document.getElementById(i)},mm=function(){return html.
 var untukI="masjid",zkTab="fitrah";
 MIK.dok=ik('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>');
 var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
-function hero(t,p){return '<div class="hero2"><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'}
+function hero(t,p){return '<div class="hero2"><div class="lg lm" role="img" aria-label="Logo Masjid Jami\' Al-Ikhlas"></div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'}
 function fmt(v,suf){if(v===""||v==null)return"";return typeof v==="number"?rp(v)+(suf||""):String(v)}
 function rekHtml(){var rk=INFAQ.rekening||[];return rk.length?'<h3>Transfer ke rekening</h3>'+rk.map(function(r,i){return '<div class="iq-bank"><span class="iq-bn">'+esc(r.bank)+'</span><span class="iq-no">'+esc(r.no)+'</span><span class="iq-an">a.n. '+esc(r.an)+'</span><button type="button" class="iq-cp" data-i="'+i+'">'+I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')+'Salin nomor</button></div>'}).join(""):""}
 function qrisHtml(){return INFAQ.qris?'<h3>QRIS</h3><button type="button" class="iq-qr" id="iqQr" aria-label="Perbesar kode QRIS">'+infqQR()+'</button><p class="note2 iq-cap">Buka aplikasi bank atau dompet digital, pilih Bayar atau Pindai, lalu arahkan ke kode ini. Ketuk kode untuk memperbesar.</p><button type="button" class="tsb-rs iq-sv" id="iqSv">'+I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')+'Simpan gambar</button>':""}
@@ -3695,10 +3724,24 @@ iqRender=function(){
   b.querySelectorAll("[data-iqt]").forEach(function(x){x.onclick=function(){IQ_TAB=x.dataset.iqt;iqRender();var n=b.querySelector('[data-iqt="'+IQ_TAB+'"]');if(n)n.focus({preventScroll:true});el("pg-infaq").scrollTop=0}});
   bind(b)};
 
+/* --- Infaq: tiga bagian (Umum, Donatur tetap, Listrik) --- */
+var iqBag="umum";
+var DT_DEF={tujuan:"Program untuk mengajak jamaah dan masyarakat menjadi donatur tetap, yaitu memberikan kontribusi secara rutin guna mendukung keberlangsungan operasional masjid.",
+ kebutuhan:"Dana donatur tetap membantu masjid memenuhi kebutuhan operasional yang berjalan setiap bulan.",
+ peruntukan:["Listrik","Air","Kebersihan","Pemeliharaan fasilitas","Pelayanan","Kebutuhan operasional lainnya"],
+ catatan:"Nominal kontribusi disesuaikan dengan kemampuan donatur."};
+function bagianChips(){return '<div class="mm-chips mm-chips3" role="group" aria-label="Bagian infaq">'+[["umum","Umum"],["donatur","Donatur tetap"],["listrik","Listrik"]].map(function(x){return '<button type="button" data-bag="'+x[0]+'" aria-pressed="'+(iqBag===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function ikatBagian(b){
+  b.querySelectorAll("[data-bag]").forEach(function(x){x.onclick=function(){iqBag=x.dataset.bag;iqInfaqM();var n=b.querySelector('[data-bag="'+iqBag+'"]');if(n)n.focus({preventScroll:true});el("pg-infaq").scrollTop=0}});
+  b.querySelectorAll("[data-bag-go]").forEach(function(x){x.onclick=function(){iqBag=x.dataset.bagGo;iqInfaqM();el("pg-infaq").scrollTop=0}})}
 function iqInfaqM(){
-  var b=el("iq-isi"),nm=esc(INFAQ.nama),hd=hero("Infaq",nm);
-  if(!DATA){b.innerHTML=hd+KOSONG("Data infaq belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
-  if(!(INFAQ.rekening||[]).length&&!INFAQ.qris){b.innerHTML=hd+KOSONG("Rekening dan QRIS infaq belum diisi pengurus.");return}
+  var b=el("iq-isi"),nm=esc(INFAQ.nama),hd=hero("Infaq",nm)+bagianChips();
+  if(!DATA){b.innerHTML=hd+KOSONG("Data infaq belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");ikatBagian(b);return}
+  if(iqBag==="donatur"){donaturM(b,hd);return}
+  if(iqBag==="listrik"){listrikM(b,hd);return}
+  iqUmumM(b,hd,nm)}
+function iqUmumM(b,hd,nm){
+  if(!(INFAQ.rekening||[]).length&&!INFAQ.qris){b.innerHTML=hd+KOSONG("Rekening dan QRIS infaq belum diisi pengurus.");ikatBagian(b);return}
   var nama=untukI==="masjid"?"Infaq masjid":"Infaq sosial",
    ket=untukI==="masjid"?"Terima kasih atas kepedulian Anda untuk masjid kita. Infaq ini masuk ke rekening "+nm+", terpisah dari kas majelis.":"Terima kasih atas kepedulian Anda. Infaq sosial untuk membantu sesama melalui kegiatan sosial masjid, dan masuk ke rekening yang sama dengan infaq masjid.",
    dok=dokHtml((DATA.infaq||{})["dokumen"+(untukI==="masjid"?"Masjid":"Sosial")],"Catatan transfer dan tunai (PDF)");
@@ -3712,7 +3755,78 @@ function iqInfaqM(){
    '<p class="note2">Infaq tidak dicatat di aplikasi ini dan tidak ada nominal yang disimpan.</p>';
   b.querySelectorAll("[data-untuk]").forEach(function(x){x.onclick=function(){untukI=x.dataset.untuk;iqInfaqM();var n=b.querySelector('[data-untuk="'+untukI+'"]');if(n)n.focus({preventScroll:true})}});
   el("mmKf").onclick=function(){kfBuka(nama)};
-  ikatBayar(b)}
+  ikatBagian(b);ikatBayar(b)}
+
+
+function donaturM(b,hd){
+  var d=DATA.donaturTetap||{},c=CM.donaturTetap||{},
+   pil=function(k){return d[k]||c[k]||DT_DEF[k]},
+   per=(Array.isArray(d.peruntukan)&&d.peruntukan.length)?d.peruntukan:(Array.isArray(c.peruntukan)&&c.peruntukan.length)?c.peruntukan:DT_DEF.peruntukan;
+  b.innerHTML=hd+
+   '<div class="pc"><h3>Tentang program</h3><p>'+esc(pil("tujuan"))+'</p></div>'+
+   '<div class="pc"><h3>Kebutuhan yang didukung</h3><p>'+esc(pil("kebutuhan"))+'</p><ul class="mm-ul">'+per.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'+
+   '<div class="pc"><p>'+esc(pil("catatan"))+'</p></div>'+
+   '<div class="pc"><h3>Ingin menjadi donatur tetap?</h3><p>Hubungi pengurus lewat WhatsApp untuk menyampaikan kesediaan Anda. Tidak ada pendaftaran di aplikasi ini.</p><button type="button" class="btn" id="mmDt">'+I(IC.hubung)+'Hubungi pengurus lewat WhatsApp</button></div>'+
+   (rekHtml()?'<div class="pc">'+rekHtml()+'<p class="mm-bt">Berita transfer: <b>Donatur tetap</b></p></div>':'')+
+   (INFAQ.qris?'<div class="pc">'+qrisHtml()+'</div>':'')+
+   '<div class="mm-list"><button type="button" class="mm-row" data-bag-go="listrik"><span class="mm-ic">'+MIK.info+'</span><span class="mm-tx"><b>Donasi Listrik Masjid</b><span>Untuk membantu pemakaian listrik secara khusus</span></span>'+CV+'</button></div>'+
+   '<p class="note2">Program donatur tetap untuk kebutuhan operasional masjid secara umum, dan berbeda dari Donasi Listrik.</p>';
+  el("mmDt").onclick=function(){dnWa("Assalamu'alaikum, saya ingin menjadi donatur tetap "+INFAQ.nama+". Mohon informasi lebih lanjut. Jazakumullahu khairan.")};
+  ikatBagian(b);ikatBayar(b)}
+/* --- Donasi Listrik Masjid: dua meter (Umum dan AC), token opsional, riwayat publik --- */
+var lsMeter="umum",lsFilter="semua",lsMax=30,lsF={n:"",j:"",t:"",s:false};
+var LS_STATUS={diterima:"Diterima",menunggu:"Diproses",masuk:"Sudah masuk meteran"};
+var LS_BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],LS_BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function lsRp(n){return "Rp "+(+n||0).toLocaleString("id-ID")}
+function lsId(s){return String(s||"").replace(/(\d{4})(?=\d)/g,"$1 ")}
+function lsTgl(t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||"");return m?(+m[3])+" "+LS_BLN[+m[2]-1]:""}
+function listrikM(b,hd){
+  var L=DATA.listrik;
+  if(!L||!Array.isArray(L.meter)||!L.meter.length){b.innerHTML=hd+KOSONG("Donasi Listrik Masjid belum dibuka. Informasinya tampil setelah pengurus melengkapi data meteran.");ikatBagian(b);return}
+  if(!L.meter.some(function(x){return x.kode===lsMeter}))lsMeter=L.meter[0].kode;
+  if(lsFilter!=="semua"&&!L.meter.some(function(x){return x.kode===lsFilter}))lsFilter="semua";
+  var m=L.meter.filter(function(x){return x.kode===lsMeter})[0],nm={};L.meter.forEach(function(x){nm[x.kode]=x.nama});
+  var pilih=L.meter.length>1?'<div class="mm-chips" role="group" aria-label="Pilih meter">'+L.meter.map(function(x){return '<button type="button" data-meter="'+esc(x.kode)+'" aria-pressed="'+(lsMeter===x.kode)+'">'+esc(x.nama)+'</button>'}).join("")+'</div>':"",
+   langkah=["Salin ID Pelanggan di atas.","Beli token di aplikasi atau kanal pembayaran pilihan Anda.","Setelah berhasil, kabari pengurus lewat WhatsApp.","Kirim struk pembelian bila berkenan. Tidak wajib."],
+   rs=(L.ringkas&&L.ringkas[lsFilter])||{tercatat:0,masuk:0,jumlah:0},
+   rw=(Array.isArray(L.riwayat)?L.riwayat:[]).filter(function(r){return lsFilter==="semua"||r.meter===lsFilter}),
+   tampil=rw.slice(0,lsMax),per="",bulan="";
+  tampil.forEach(function(r){var bl=String(r.tgl||"").slice(0,7);
+    if(bl!==bulan){bulan=bl;var q=/^(\d{4})-(\d{2})/.exec(bl);per+='<div class="ls-bln">'+(q?LS_BULAN[+q[2]-1]+" "+q[1]:"Tanpa tanggal")+'</div>'}
+    per+='<div class="ls-r"><div class="ls-r1"><span>'+(r.nama?esc(r.nama):"Hamba Allah")+'</span><b>'+lsRp(r.nominal)+'</b></div><div class="ls-r2"><span>'+lsTgl(r.tgl)+" · "+esc(nm[r.meter]||"")+'</span><span class="ls-chip ls-'+(LS_STATUS[r.status]?r.status:"")+'">'+(LS_STATUS[r.status]||"")+'</span></div></div>'});
+  var chipsF='<div class="mm-chips sm" role="group" aria-label="Saring riwayat">'+[["semua","Semua"]].concat(L.meter.map(function(x){return [x.kode,x.kode==="ac"?"AC":x.kode==="umum"?"Umum":x.nama]})).map(function(x){return '<button type="button" data-lsf="'+esc(x[0])+'" aria-pressed="'+(lsFilter===x[0])+'">'+esc(x[1])+'</button>'}).join("")+'</div>';
+  b.innerHTML=hd+
+   '<div class="pc"><h3>Donasi Listrik Masjid</h3><p>Bantu kebutuhan listrik masjid dengan membeli token listrik sendiri, langsung ke meteran masjid. Untuk pemakaian listrik sehari-hari.</p></div>'+pilih+
+   '<div class="pc"><div class="ls-lbl">ID Pelanggan PLN</div><div class="ls-id" id="ls-idv">'+esc(lsId(m.id))+'</div>'+(m.pelanggan?'<div class="ls-lbl">a.n. '+esc(m.pelanggan)+'</div>':'')+(m.ket?'<p class="ls-ket">'+esc(m.ket)+'</p>':'')+'<button type="button" class="btn2 sec" id="ls-salin" style="width:100%;margin-top:10px">'+I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')+'Salin ID Pelanggan</button></div>'+
+   '<div class="pc"><h3>Cara berdonasi</h3><ol class="ls-ol">'+langkah.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol><button type="button" class="btn" id="ls-wa">'+I(IC.hubung)+'Kabari pengurus lewat WhatsApp</button></div>'+
+   '<div class="pc"><h3>Isi nomor token (opsional)</h3><p class="ls-ket">Isi nomor token apabila tidak mengirimkan struk pembelian melalui WhatsApp. Jika struk sudah dikirim dan nomor token tercantum di dalamnya, kolom ini tidak perlu diisi.</p>'+
+   '<p class="ls-untuk">Untuk: <b>'+esc(m.nama)+'</b></p>'+
+   '<label class="lb" for="ls-n">Nama (boleh dikosongkan)</label><input class="fld" id="ls-n" maxlength="80" autocomplete="name" placeholder="Nama donatur" value="'+esc(lsF.n)+'">'+
+   '<label class="dn-cb"><input type="checkbox" id="ls-s"'+(lsF.s?" checked":"")+'> Tampilkan sebagai Hamba Allah</label>'+
+   '<label class="lb" for="ls-j">Nominal pembelian (Rp)</label><input class="fld" id="ls-j" inputmode="numeric" maxlength="14" placeholder="Rp 0" value="'+esc(lsF.j)+'">'+
+   '<label class="lb" for="ls-t">Nomor token (opsional)</label><input class="fld" id="ls-t" inputmode="numeric" maxlength="30" placeholder="20 digit pada struk" value="'+esc(lsF.t)+'">'+
+   '<button type="button" class="btn" id="ls-kirim" style="margin-top:12px">Kirim ke pengurus</button><p class="note2" style="margin-top:8px;text-align:left">Nomor token tidak pernah ditampilkan kepada publik. Donasi tampil di riwayat setelah dicatat pengurus.</p></div>'+
+   '<div class="pc"><h3>Riwayat donasi listrik</h3>'+chipsF+
+   '<div class="mm-tiles" style="margin-top:10px"><div class="mm-tile"><div class="mm-tl">Tercatat</div><div class="mm-tv">'+lsRp(rs.tercatat)+'</div><div class="mm-tl">'+(rs.jumlah||0)+' donasi</div></div><div class="mm-tile"><div class="mm-tl">Sudah masuk meteran</div><div class="mm-tv">'+lsRp(rs.masuk)+'</div></div></div>'+
+   (tampil.length?per:'<p class="note2" style="text-align:left;padding:10px 0 0">Belum ada donasi yang tercatat.</p>')+
+   (rw.length>tampil.length?'<button type="button" class="btn2 sec" id="ls-more" style="width:100%;margin-top:10px">Tampilkan lebih banyak</button>':'')+'</div>';
+  var simpanF=function(){lsF={n:el("ls-n").value,j:el("ls-j").value,t:el("ls-t").value,s:el("ls-s").checked}};
+  ["ls-n","ls-j","ls-t"].forEach(function(i){el(i).addEventListener("input",simpanF)});el("ls-s").addEventListener("change",simpanF);
+  b.querySelectorAll("[data-meter]").forEach(function(x){x.onclick=function(){simpanF();lsMeter=x.dataset.meter;iqInfaqM();var n=el("iq-isi").querySelector('[data-meter="'+lsMeter+'"]');if(n)n.focus({preventScroll:true})}});
+  b.querySelectorAll("[data-lsf]").forEach(function(x){x.onclick=function(){simpanF();lsFilter=x.dataset.lsf;lsMax=30;iqInfaqM();var n=el("iq-isi").querySelector('[data-lsf="'+lsFilter+'"]');if(n)n.focus({preventScroll:true})}});
+  if(el("ls-more"))el("ls-more").onclick=function(){simpanF();lsMax+=30;iqInfaqM()};
+  el("ls-salin").onclick=function(){infqSalin(m.id,"ID Pelanggan disalin")};
+  el("ls-wa").onclick=function(){var j=+(el("ls-j").value.replace(/\D/g,"")||0);dnWa("Assalamu'alaikum, saya ingin berdonasi token listrik untuk "+m.nama+" (ID Pelanggan "+lsId(m.id)+"). Nominal pembelian: "+(j>=1000?lsRp(j):"Rp ........")+". Nomor token dapat dilihat pada struk pembelian yang saya lampirkan. Jazakumullahu khairan.")};
+  el("ls-kirim").onclick=function(){
+    var n=el("ls-n").value.trim(),j=+(el("ls-j").value.replace(/\D/g,"")||0),tk=el("ls-t").value.replace(/\D/g,"");
+    if(j<1000){say("Isi nominal minimal Rp1.000");return}
+    if(j>10000000){say("Nominal terlalu besar. Hubungi pengurus.");return}
+    if(tk&&(tk.length<11||tk.length>24)){say("Nomor token harus 11 sampai 24 angka. Kosongkan bila tidak ingin mengisinya.");return}
+    admJalan(el("ls-kirim"),"Mengirim…",async function(){try{
+      await api("ajukanListrik",{meter:lsMeter,nama:n,samar:el("ls-s").checked?"ya":"",nominal:j,nomorToken:tk});
+      lsF={n:"",j:"",t:"",s:false};el("ls-n").value="";el("ls-j").value="";el("ls-t").value="";el("ls-s").checked=false;
+      say("Terima kasih. Donasi tampil di riwayat setelah dicatat pengurus.")}catch(e){say((e&&e.pesan)||"Gagal mengirim")}})};
+  ikatBagian(b)}
 
 /* --- Qurban: daftar kelompok ringkas, termasuk "Kelompok baru" --- */
 function qbBuka(){var t=String(QURBAN.tgl||"").slice(0,10);return!t||t>=todayJ()}
@@ -3791,12 +3905,21 @@ function sinkronMasjid(m){
   if(typeof admLabel==="function")admLabel();qbKartuM()}
 
 /* ---- Panel pengurus untuk keuangan masjid (peran "masjid"; pemegang peran "kas" otomatis ikut) ---- */
-ADM_PERLU.infaq="masjid";ADM_PERLU.qurban="masjid";ADM_PERLU.donasi="masjid";ADM_PERLU.zakat="masjid";
+ADM_PERLU.infaq="masjid";ADM_PERLU.qurban="masjid";ADM_PERLU.donasi="masjid";ADM_PERLU.zakat="masjid";ADM_PERLU.donatur="masjid";ADM_PERLU.listrik="masjid";
 var admMenuAsli=admMenu;
+/* Panel mengikuti unit yang sedang dibuka: sisi Masjid hanya memuat bagian masjid, sisi Majelis memuat bagian majelis. */
+var ADM_MASJID=["informasi","infaq","donatur","qurban","donasi","listrik","zakat"],ADM_KEUANGAN=["infaq","donatur","qurban","donasi","listrik","zakat"];
 admMenu=function(b,t){admMenuAsli(b,t);
-  if(!admBoleh("masjid"))return;
   var don=b.querySelector('[data-adm="donasi"]');
-  if(don&&!b.querySelector('[data-adm="zakat"]')){var z=don.cloneNode(true),sp=z.querySelector(".adm-mi");z.setAttribute("data-adm","zakat");if(sp)sp.innerHTML=I(IC.dompet)+"Zakat";don.parentNode.insertBefore(z,don.nextSibling)}};
+  var inf=b.querySelector('[data-adm="infaq"]');
+  if(admBoleh("masjid")&&inf&&!b.querySelector('[data-adm="donatur"]')){var dt=inf.cloneNode(true),sd=dt.querySelector(".adm-mi");dt.setAttribute("data-adm","donatur");if(sd)sd.innerHTML=I(IC.dompet)+"Donatur tetap";inf.parentNode.insertBefore(dt,inf.nextSibling)}
+  if(admBoleh("masjid")&&don){var prev=don;[["listrik","Donasi listrik"],["zakat","Zakat"]].forEach(function(x){var ada=b.querySelector('[data-adm="'+x[0]+'"]');if(ada){prev=ada;return}
+    var z=don.cloneNode(true),sp=z.querySelector(".adm-mi");z.setAttribute("data-adm",x[0]);if(sp)sp.innerHTML=I(IC.dompet)+x[1];prev.parentNode.insertBefore(z,prev.nextSibling);prev=z})}
+  var side=mm(),tersaring=0;
+  [].slice.call(b.querySelectorAll(".adm-list [data-adm]")).forEach(function(x){var v=x.getAttribute("data-adm");
+    if(side?ADM_MASJID.indexOf(v)<0:ADM_KEUANGAN.indexOf(v)>=0){x.remove();tersaring++}});
+  var ls=b.querySelector(".adm-list");
+  if(ls&&tersaring)ls.insertAdjacentHTML("afterend",'<p class="note2" style="margin-top:10px;text-align:left">'+(side?"Bagian majelis (arisan, kajian, kas, dan lainnya) ada di unit Majelis Taklim. Gunakan Ganti unit di menu.":"Keuangan masjid (infaq, qurban, donasi, dan zakat) ada di unit Masjid. Gunakan Ganti unit di menu.")+'</p>')};
 var admInfaqAsli=admInfaq;
 admInfaq=function(b,t){admInfaqAsli(b,t);
   var d=(ADM.data&&ADM.data.infaq)||{},pc=b.querySelector(".pc"),cat="Unggah PDF ke Google Drive, atur berbagi ke \"Siapa saja yang memiliki tautan\", lalu tempel tautannya di sini. Bila kosong, baris Lihat dokumen tidak tampil.";
@@ -3824,14 +3947,89 @@ function admZakat(b,t){
       mal_nisab:v("zk-m-nisab"),mal_kadar:v("zk-m-kadar"),mal_muzaki:v("zk-m-muzaki"),mal_terkumpul:v("zk-m-ut"),mal_dokumen:v("zk-m-dok"),
       fidyah_perHari:v("zk-d-hari"),fidyah_pemberi:v("zk-d-pemberi"),fidyah_terkumpul:v("zk-d-ut"),fidyah_dokumen:v("zk-d-dok")});
     await admSegar();say("Tersimpan");admGo("zakat")}catch(e){admGalat(e)}})}}
+function admDonatur(b,t){
+  t.textContent="Donatur tetap";
+  var d=(ADM.data&&ADM.data.donaturTetap)||{},per=Array.isArray(d.peruntukan)?d.peruntukan.join("\n"):"",
+   ta=function(id,lab,val,rows,m,cat){return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><textarea class="fld" id="'+id+'" rows="'+rows+'" maxlength="'+m+'">'+esc(val||"")+'</textarea>'+(cat?admCat(cat):"")};
+  b.innerHTML=admAtas("menu","Panel pengurus")+
+   '<div class="pc"><h3>Program donatur tetap</h3>'+
+   ta("dt-tujuan","Tujuan program",d.tujuan,4,400,"Contoh: Mengajak jamaah menjadi donatur tetap untuk mendukung operasional masjid. Bila dikosongkan, aplikasi memakai kalimat bawaan.")+
+   ta("dt-keb","Kebutuhan operasional yang didukung",d.kebutuhan,4,400)+
+   ta("dt-per","Peruntukan dana (satu per baris)",per,6,600,"Contoh: Listrik, Air, Kebersihan, Pemeliharaan fasilitas. Maksimal 12 baris.")+
+   '<label class="lb" for="dt-cat" style="margin-top:14px">Keterangan nominal</label><input class="fld" id="dt-cat" maxlength="160" value="'+esc(d.catatan||"")+'">'+admCat("Contoh: Nominal kontribusi disesuaikan dengan kemampuan donatur.")+'</div>'+
+   admCat("Calon donatur diarahkan menghubungi pengurus lewat WhatsApp. Rekening dan QRIS diambil dari halaman Infaq masjid. Kolom yang dikosongkan memakai kalimat bawaan aplikasi.")+
+   '<button type="button" class="btn2 pri" id="dt-simpan" style="width:100%;margin-top:14px">Simpan</button>';
+  el("dt-simpan").onclick=function(){admJalan(el("dt-simpan"),"Menyimpan…",async function(){try{
+    await api("simpanDonaturTetap",{tujuan:el("dt-tujuan").value,kebutuhan:el("dt-keb").value,peruntukan:el("dt-per").value,catatan:el("dt-cat").value});
+    await admSegar();say("Tersimpan");admGo("donatur")}catch(e){admGalat(e)}})}}
+var lsAdm={tab:"catatan",filter:"",buka:"",form:null,konfirm:""};
+var LS_AS={baru:"Baru, belum diperiksa",diterima:"Donasi diterima",menunggu:"Menunggu diproses",masuk:"Sudah masuk meteran"},LS_SUMBER={aplikasi:"aplikasi",wa:"WhatsApp",pengurus:"pengurus"};
+function admListrik(b,t){
+  t.textContent="Donasi listrik";
+  var d=(ADM.data&&ADM.data.listrik)||{},mt=d.meter||{},dl=Array.isArray(d.daftar)?d.daftar:[],NM={umum:"Listrik Umum",ac:"Listrik AC"},
+   sub='<div class="mm-sub" role="group" aria-label="Bagian">'+[["catatan","Catatan"],["meter","Meter"]].map(function(x){return '<button type="button" data-lst="'+x[0]+'" aria-selected="'+(lsAdm.tab===x[0]&&!lsAdm.form)+'">'+x[1]+'</button>'}).join("")+'</div>',
+   fl=function(id,lab,val,o){o=o||{};return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><input class="fld" id="'+id+'" '+(o.t||"")+' maxlength="'+(o.m||80)+'" value="'+esc(val==null?"":val)+'">'},
+   ikatTab=function(){b.querySelectorAll("[data-lst]").forEach(function(x){x.onclick=function(){lsAdm.tab=x.dataset.lst;lsAdm.form=null;admListrik(b,t)}})};
+  if(lsAdm.form){lsAdmForm(b,t,d);return}
+  if(lsAdm.tab==="meter"){
+    b.innerHTML=admAtas("menu","Panel pengurus")+sub+['umum','ac'].map(function(k){var m=mt[k]||{};return '<div class="pc" style="margin-top:14px"><h3>'+NM[k]+'</h3>'+fl("lm-"+k+"-id","ID Pelanggan PLN",m.id,{t:'inputmode="numeric"',m:24})+fl("lm-"+k+"-nama","Nama pelanggan",m.nama)+fl("lm-"+k+"-ket","Keterangan (boleh kosong)",m.ket,{m:160})+'</div>'}).join("")+
+     admCat("Meter yang ID Pelanggannya dikosongkan tidak tampil di aplikasi, sehingga bisa diaktifkan satu per satu. ID Pelanggan dan nama pelanggan tampil publik.")+
+     '<button type="button" class="btn2 pri" id="lm-simpan" style="width:100%;margin-top:14px">Simpan</button>';
+    ikatTab();
+    el("lm-simpan").onclick=function(){admJalan(el("lm-simpan"),"Menyimpan…",async function(){try{
+      var v=function(i){return el(i).value};
+      await api("simpanMeterListrik",{umum_id:v("lm-umum-id"),umum_nama:v("lm-umum-nama"),umum_ket:v("lm-umum-ket"),ac_id:v("lm-ac-id"),ac_nama:v("lm-ac-nama"),ac_ket:v("lm-ac-ket")});
+      await admSegar();say("Tersimpan");admGo("listrik")}catch(e){admGalat(e)}})};
+    return}
+  var c={baru:0,diterima:0,menunggu:0,masuk:0};dl.forEach(function(r){if(c[r.status]!==undefined)c[r.status]++});
+  var fil=lsAdm.filter||(c.baru?"baru":"diterima"),baris=dl.filter(function(r){return r.status===fil});
+  var chips='<div class="mm-chips sm" role="group" aria-label="Saring status">'+[["baru","Baru"],["diterima","Diterima"],["menunggu","Diproses"],["masuk","Masuk"]].map(function(x){return '<button type="button" data-lsa="'+x[0]+'" aria-pressed="'+(fil===x[0])+'">'+x[1]+' '+c[x[0]]+'</button>'}).join("")+'</div>';
+  b.innerHTML=admAtas("menu","Panel pengurus")+sub+'<div style="margin-top:12px">'+chips+'</div>'+
+   (baris.length?baris.map(function(r){
+     var tk=r.token?'<div class="ls-tok">Nomor token: <b data-tokv="'+esc(r.id)+'">\u2022\u2022\u2022\u2022 '+esc(r.token.slice(-4))+'</b> <button type="button" class="lnk-k" data-tokt="'+esc(r.id)+'">Tampilkan</button></div>':"";
+     var as=["diterima","menunggu","masuk"].filter(function(s){return s!==r.status}).map(function(s){return '<button type="button" class="btn2 sec" data-st="'+s+'" data-id="'+esc(r.id)+'">'+LS_AS[s]+'</button>'}).join("");
+     return '<div class="pc" style="margin-top:12px" data-baris="'+esc(r.id)+'"><div class="ls-r1"><span>'+(r.nama?esc(r.nama):"Anonim")+'</span><b>'+lsRp(r.nominal)+'</b></div><div class="ls-r2"><span>'+lsTgl(r.tgl)+" · "+esc(NM[r.meter]||"")+" · "+(LS_SUMBER[r.sumber]||"")+'</span><span class="ls-chip ls-'+r.status+'">'+LS_AS[r.status]+'</span></div>'+tk+(r.ket?'<div class="ls-ket">'+esc(r.ket)+'</div>':'')+
+      '<button type="button" class="lnk-k" data-buka="'+esc(r.id)+'" aria-expanded="'+(lsAdm.buka===r.id)+'" style="margin-top:8px">Ubah status &rsaquo;</button><div class="ls-act" id="act-'+esc(r.id)+'"'+(lsAdm.buka===r.id?"":" hidden")+'>'+as+'<button type="button" class="btn2 sec" data-ubah="'+esc(r.id)+'">Ubah isi catatan</button><button type="button" class="btn2 sec ls-hapus" data-hapus="'+esc(r.id)+'">Hapus</button></div></div>'}).join(""):'<p class="note2" style="text-align:left;margin-top:12px">Tidak ada catatan pada status ini.</p>')+
+   '<button type="button" class="btn2 pri" id="ls-baru" style="width:100%;margin-top:14px">Catat donasi baru</button>'+
+   admCat("Alur status: Baru, Donasi diterima, Menunggu diproses, lalu Berhasil dimasukkan ke meteran. Hanya tiga status terakhir tampil di riwayat publik. Nomor token hanya terlihat pengurus dan dihapus otomatis saat status menjadi Sudah masuk meteran.");
+  ikatTab();
+  b.querySelectorAll("[data-lsa]").forEach(function(x){x.onclick=function(){lsAdm.filter=x.dataset.lsa;lsAdm.buka="";admListrik(b,t)}});
+  b.querySelectorAll("[data-buka]").forEach(function(x){x.onclick=function(){var a=el("act-"+x.dataset.buka),o=a.hidden;lsAdm.buka=o?x.dataset.buka:"";a.hidden=!o;x.setAttribute("aria-expanded",String(o))}});
+  b.querySelectorAll("[data-tokt]").forEach(function(x){x.onclick=function(){var r=dl.filter(function(y){return y.id===x.dataset.tokt})[0],v=b.querySelector('[data-tokv="'+x.dataset.tokt+'"]'),buka=x.dataset.lihat==="1";
+    v.textContent=buka?"\u2022\u2022\u2022\u2022 "+r.token.slice(-4):r.token.replace(/(\d{4})(?=\d)/g,"$1 ");x.dataset.lihat=buka?"0":"1";x.textContent=buka?"Tampilkan":"Sembunyikan"}});
+  b.querySelectorAll("[data-st]").forEach(function(x){x.onclick=function(){admJalan(x,"Menyimpan…",async function(){try{await api("ubahStatusListrik",{id:x.dataset.id,status:x.dataset.st});lsAdm.buka="";await admSegar();say("Status diperbarui");admGo("listrik")}catch(e){admGalat(e)}})}});
+  b.querySelectorAll("[data-hapus]").forEach(function(x){x.onclick=function(){
+    if(lsAdm.konfirm!==x.dataset.hapus){lsAdm.konfirm=x.dataset.hapus;x.textContent="Tekan lagi untuk menghapus";return}
+    admJalan(x,"Menghapus…",async function(){try{await api("hapusListrik",{id:x.dataset.hapus});lsAdm.konfirm="";lsAdm.buka="";await admSegar();say("Catatan dihapus");admGo("listrik")}catch(e){admGalat(e)}})}});
+  b.querySelectorAll("[data-ubah]").forEach(function(x){x.onclick=function(){var r=dl.filter(function(y){return y.id===x.dataset.ubah})[0];lsAdm.form={mode:"ubah",id:r.id,meter:r.meter,nama:r.nama,samar:r.samar==="ya",nominal:String(r.nominal||""),token:r.token,ket:r.ket,tgl:r.tgl,sumber:r.sumber,status:r.status};admListrik(b,t)}});
+  el("ls-baru").onclick=function(){lsAdm.form={mode:"baru",id:"",meter:"umum",nama:"",samar:false,nominal:"",token:"",ket:"",tgl:new Date().toISOString().slice(0,10),sumber:"wa",status:"diterima"};admListrik(b,t)}}
+function lsAdmForm(b,t,d){
+  var f=lsAdm.form,baru=f.mode==="baru",mt=d.meter||{},
+   sel=function(id,lab,opts,val){return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><select class="fld" id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===val?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'},
+   fl=function(id,lab,val,o){o=o||{};return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><input class="fld" id="'+id+'" '+(o.t||"")+' maxlength="'+(o.m||80)+'" value="'+esc(val==null?"":val)+'">'};
+  t.textContent=baru?"Catat donasi listrik":"Ubah catatan";
+  b.innerHTML=admAtas("menu","Panel pengurus")+'<div class="pc">'+
+   sel("lf-meter","Meter",[["umum","Listrik Umum"],["ac","Listrik AC"]],f.meter)+fl("lf-nama","Nama (boleh dikosongkan)",f.nama)+
+   '<label class="dn-cb"><input type="checkbox" id="lf-samar"'+(f.samar?" checked":"")+'> Tampilkan sebagai Hamba Allah</label>'+
+   fl("lf-nominal","Nominal (Rp)",f.nominal,{t:'inputmode="numeric"',m:12})+
+   fl("lf-token","Nomor token (opsional, hanya terlihat pengurus)",f.token,{t:'inputmode="numeric"',m:30})+
+   (baru?fl("lf-tgl","Tanggal donasi",f.tgl,{t:'type="date"',m:10})+sel("lf-sumber","Sumber informasi",[["wa","WhatsApp"],["pengurus","Input pengurus"]],f.sumber)+sel("lf-status","Status",[["diterima","Donasi diterima"],["menunggu","Menunggu diproses"],["masuk","Berhasil dimasukkan ke meteran"]],f.status):"")+
+   fl("lf-ket","Keterangan internal (tidak tampil publik)",f.ket,{m:200})+'</div>'+
+   '<button type="button" class="btn2 pri" id="lf-simpan" style="width:100%;margin-top:14px">Simpan</button><button type="button" class="btn2 sec" id="lf-batal" style="width:100%;margin-top:10px">Batal</button>';
+  el("lf-batal").onclick=function(){lsAdm.form=null;admListrik(b,t)};
+  el("lf-simpan").onclick=function(){admJalan(el("lf-simpan"),"Menyimpan…",async function(){try{
+    var v=function(i){return el(i).value},isi={meter:v("lf-meter"),nama:v("lf-nama"),samar:el("lf-samar").checked?"ya":"",nominal:v("lf-nominal").replace(/\D/g,""),nomorToken:v("lf-token"),ket:v("lf-ket")};
+    if(baru){isi.tgl=v("lf-tgl");isi.sumber=v("lf-sumber");isi.status=v("lf-status");await api("catatListrik",isi)}
+    else{isi.id=f.id;await api("ubahListrik",isi)}
+    lsAdm.form=null;await admSegar();say("Tersimpan");admGo("listrik")}catch(e){admGalat(e)}})}}
 var admRenderAsli=admRender;
 admRender=function(){
   /* pemegang peran kas otomatis memegang peran masjid; ini menjaga akses walau server belum diperbarui */
   if(Array.isArray(ADM.peran)&&ADM.peran.indexOf("kas")>=0&&ADM.peran.indexOf("masjid")<0)ADM.peran.push("masjid");
-  if(ADM.tok&&ADM.view==="zakat"){
+  if(ADM.tok&&(ADM.view==="zakat"||ADM.view==="donatur"||ADM.view==="listrik")){
     var b=el("pb-login"),t=el("pt-login");
     if(!ADM.data||Date.now()-ADM.dt>60000){b.innerHTML=admAtas("menu","Panel pengurus")+KOSONG("Memuat data…");admIkat(b);admMuat().then(function(){admRender()}).catch(function(e){admGalat(e,true)});return}
-    admZakat(b,t);admIkat(b);return}
+    ({zakat:admZakat,donatur:admDonatur,listrik:admListrik})[ADM.view](b,t);admIkat(b);return}
   admRenderAsli();
   if(mm()&&!ADM.tok){var h=document.querySelector("#pb-login .lgn h2"),p=document.querySelector("#pb-login .lgn p");if(h)h.textContent="Khusus pengurus";if(p)p.textContent="Masuk untuk mengelola data keuangan dan informasi masjid."}};
 var admLabelAsli=admLabel;
@@ -3850,6 +4048,10 @@ var MAS={nama:CM.nama||"Masjid Jami' Al-Ikhlas",alamat:CM.alamat||(MAJELIS.masji
   "Qurban kolektif setiap Idul Adha, serta penyaluran infaq dan zakat.",
   "Pembinaan jamaah lewat Majelis Taklim Al-Istiqomah, Remaja Masjid IRMAL, dan TPA."]};
 var KONTAK_MJ=MAJELIS.kontak,FAQ_MJ=MAJELIS.faq,FAQ_MS=null;
+/* Kontak masjid kosong di config.js = pengurus yang sama dengan majelis, hanya keterangan keperluannya yang disesuaikan */
+var UM={Ketua:"Keperluan umum dan kegiatan masjid",Sekretaris:"Informasi dan undangan acara",Bendahara:"Keperluan infaq dan keuangan"};
+function turunKontak(){return KONTAK_MJ.map(function(k){return {j:k.j,n:k.n,hp:k.hp,u:UM[k.j]||k.u}})}
+MAS.turun=!MAS.kontak.length;if(MAS.turun)MAS.kontak=turunKontak();
 function faqMasjid(){
   if(FAQ_MS)return FAQ_MS;
   var buang=["Kapan dan di mana pengajian diadakan?","Mengapa pengajian libur pada bulan tertentu?","Bagaimana menyimpan lembar omzet arisan? Apakah aman?","Bagaimana mendaftarkan usaha saya?","Apakah pemesanan usaha jamaah dilakukan lewat aplikasi?","Mengapa laporan kas tidak menampilkan rincian?"];
@@ -3863,6 +4065,10 @@ function faqMasjid(){
   ].concat(dasar);
   return FAQ_MS}
 function tukarUnit(m){MAJELIS.kontak=m?MAS.kontak:KONTAK_MJ;MAJELIS.faq=m?faqMasjid():FAQ_MJ}
+/* Profil majelis dari Sheet (mjTerap) menimpa MAJELIS.kontak setiap data selesai dimuat. Bungkus supaya daftar majelis
+   tetap diperbarui dan sisi Masjid tidak ikut tertimpa. */
+var mjAsli=mjTerap;
+mjTerap=function(){MAJELIS.kontak=KONTAK_MJ;mjAsli();KONTAK_MJ=MAJELIS.kontak;if(MAS.turun)MAS.kontak=turunKontak();tukarUnit(mm())};
 
 var hubAsli=R.hubungi;
 R.hubungi=function(){
@@ -3871,6 +4077,23 @@ R.hubungi=function(){
   pb.innerHTML='<p class="note2" style="text-align:left;padding:0 2px">Ada pertanyaan atau keperluan? Hubungi pengurus masjid.</p>'+
    (n?'<div class="pc kont"><div class="top2">'+avFoto(null,I(IC.user))+'<div><small>Pengurus masjid</small><b>'+esc(MAS.nama)+'</b><div class="u">Infaq, kegiatan, dan keperluan lainnya</div></div></div><div class="ct"><a class="btn2 pri" href="https://wa.me/'+n+'" target="_blank" rel="noopener">'+I(IC.hubung)+'WhatsApp</a><a class="btn2 sec" href="tel:+'+n+'">'+I(IC.tel)+'Telepon</a></div></div>'
     :'<div class="pc"><p>Kontak pengurus masjid belum tersedia di aplikasi. Silakan tanyakan langsung kepada pengurus di masjid.</p></div>')};
+
+
+var tAsli=R.tentang,pvAsli=R.privasi;
+R.tentang=function(){
+  if(!mm())return tAsli();
+  document.getElementById("pb-tentang").innerHTML=hero(esc(MAS.nama),"Versi "+APP_VER)+
+   '<div class="pc"><p>Aplikasi ini membantu jamaah melihat jadwal shalat, informasi kegiatan, serta infaq, qurban, dan zakat '+esc(MAS.nama)+'.</p></div>'+
+   '<div class="pc"><div class="vrow"><span>Versi</span><b>'+APP_VER+'</b></div><div class="vrow"><span>Dibuat untuk</span><b>'+esc(MAS.nama)+'</b></div><div class="vrow"><span>Pengembang</span><b>Yudi Danton</b></div></div>'+
+   '<div class="pc"><h3>Dari mana datanya?</h3><ul class="kb-tips"><li><b>Jadwal shalat:</b> dihitung oleh layanan AlAdhan dengan metode Kementerian Agama RI.</li><li><b>Arah kiblat:</b> dihitung di ponsel Anda dari lokasi dan posisi Ka\'bah. Tidak ada data yang dikirim.</li><li><b>Tanggal Hijriyah:</b> dihitung otomatis di ponsel dan dapat berbeda satu hari dengan penetapan pemerintah.</li><li><b>Informasi, infaq, qurban, dan zakat:</b> diisi oleh pengurus masjid.</li><li><b>Peta dan nama wilayah:</b> dari Google Maps dan OpenStreetMap, hanya bila Anda memakai lokasi atau membuka peta.</li></ul></div>'+
+   '<button class="lnk" data-page="privasi">Kebijakan privasi'+CV+'</button><p class="note2">\u00a9 2026 '+esc(MAS.nama)+'</p>'};
+R.privasi=function(){
+  if(!mm())return pvAsli();
+  document.getElementById("pb-privasi").innerHTML='<div class="pc pol"><h3>Data di perangkat Anda</h3><p>Aplikasi menyimpan pengaturan Anda (tampilan, ukuran teks, pengingat shalat, status ajakan memasang) di perangkat Anda sendiri.</p>'+
+   '<h3>Data yang dikumpulkan</h3><p>Aplikasi tidak mengumpulkan data pribadi saat Anda hanya membaca. Konfirmasi infaq, donasi, dan pesan ke pengurus dikirim lewat aplikasi WhatsApp di ponsel Anda sendiri. Isinya, misalnya nama dan nominal, Anda tulis dan kirim sendiri ke nomor pengurus, dan tidak disimpan oleh aplikasi. Data zakat yang tampil hanya total, tanpa nama pemberi maupun penerima. Pengurus yang masuk ke Panel pengurus mengirim data masuknya ke server masjid untuk dicocokkan.</p>'+
+   '<h3>Layanan pihak lain</h3><p>Jadwal shalat dihitung oleh AlAdhan. Bila Anda memakai lokasi perangkat, koordinat Anda dikirim ke AlAdhan dan ke OpenStreetMap (untuk nama wilayah). Tombol WhatsApp dan Google Maps membuka aplikasi tersebut. Pesan atau lokasi yang Anda kirim diatur oleh kebijakan masing-masing layanan.</p>'+
+   '<h3>Perubahan</h3><p>Kebijakan ini akan diperbarui bila cara aplikasi mengelola data jamaah berubah.</p></div>'+
+   '<button class="lnk" data-page="hubungi">Pertanyaan tentang privasi? Hubungi pengurus'+CV+'</button>'};
 
 buatHalaman("tmasjid","Tentang masjid",function(pb){
   var pg=MAS.pengurus.map(function(x){return '<div class="vrow"><span>'+esc(x.j||"")+'</span><b>'+esc(x.n||"")+'</b></div>'}).join("");

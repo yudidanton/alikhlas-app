@@ -3704,7 +3704,7 @@ kf.innerHTML='<div class="kf-p"><span class="ui-h"></span><h2 id="kf-t">Konfirma
  '<button type="button" id="kf-ok" class="kf-ok">Kirim lewat WhatsApp</button><button type="button" id="kf-x" class="kf-x">Batal</button></div>';
 document.body.appendChild(kf);
 var kfUntuk="",kfFokus=null;
-function kfBuka(untuk){kfUntuk=untuk;kfFokus=document.activeElement;el("kf-t").textContent="Konfirmasi";el("kf-u").textContent=untuk;el("kf-n").value="";el("kf-j").value="";el("kf-s").checked=false;kf.hidden=false;el("kf-n").focus({preventScroll:true})}
+function kfBuka(untuk,nominal){kfUntuk=untuk;kfFokus=document.activeElement;el("kf-t").textContent="Konfirmasi";el("kf-u").textContent=untuk;el("kf-n").value="";el("kf-j").value=nominal?String(Math.round(nominal)):"";el("kf-s").checked=false;kf.hidden=false;el("kf-n").focus({preventScroll:true})}
 function kfTutup(){kf.hidden=true;if(kfFokus&&kfFokus.focus)try{kfFokus.focus({preventScroll:true})}catch(e){}}
 el("kf-x").onclick=kfTutup;
 kf.addEventListener("click",function(e){if(e.target===kf)kfTutup()});
@@ -3858,6 +3858,45 @@ function iqQurbanM(){
    '<p class="note2">Halaman ini hanya menampilkan nama dan kelompok peserta.</p>';
   b.querySelectorAll(".mm-kb").forEach(function(x){x.onclick=function(){var d=el(x.getAttribute("aria-controls")),o=x.getAttribute("aria-expanded")==="true";x.setAttribute("aria-expanded",String(!o));d.hidden=o}})}
 
+/* --- Kalkulator zakat: menghitung perkiraan di perangkat jamaah, tanpa mengirim data ke server.
+   Nilai pada DATA.zakat.* boleh berupa angka (dipakai kalkulator) atau teks bebas (mis. "85 gram emas");
+   bila tak bisa diuraikan jadi angka, kalkulator untuk jenis zakat itu disembunyikan dan info tetap tampil seperti biasa. */
+function parseAngka(v){
+  if(typeof v==="number")return isFinite(v)?v:null;
+  if(v==null)return null;
+  var m=String(v).match(/-?[\d.,]+/);
+  if(!m)return null;
+  var t=m[0];
+  if(t.indexOf(",")>=0){t=t.replace(/\./g,"").replace(",",".")}
+  else{var titik=(t.match(/\./g)||[]).length;
+    if(titik>1)t=t.replace(/\./g,"");
+    else if(titik===1){var p=t.split(".");if(p[1]&&p[1].length===3)t=p.join("")}}
+  var n=parseFloat(t);
+  return isNaN(n)?null:n}
+function parseKadar(v){var n=parseAngka(v);if(n==null)return null;if(/%/.test(String(v))||n>1)n=n/100;return n}
+/* nisab zakat mal lazim ditulis dalam berat emas (mis. "85 gram emas"), bukan Rupiah langsung;
+   bila teksnya menyebut satuan berat, jangan dianggap sebagai angka Rupiah agar kalkulator tidak salah hitung. */
+function bukanRp(v){return typeof v==="string"&&/gram|emas|\bgr\b|\bkg\b/i.test(v)}
+function zkKalk(d){
+  if(zkTab==="fitrah"){
+    var beras=parseAngka(d.beras),uang=parseAngka(d.uang);
+    if(beras==null&&uang==null)return null;
+    return {lb:"Jumlah jiwa",ph:"Mis. 4",hit:function(n){
+      var rows=[];if(beras!=null)rows.push(["Total beras",(n*beras).toLocaleString("id-ID")+" kg"]);
+      if(uang!=null)rows.push(["Total uang",rp(n*uang)]);
+      return {rows:rows,nominal:uang!=null?n*uang:null}}}}
+  if(zkTab==="mal"){
+    var nisab=parseAngka(d.nisab),kadar=parseKadar(d.kadar);
+    if(nisab==null||kadar==null||bukanRp(d.nisab))return null;
+    return {lb:"Total harta saat ini (Rp)",ph:"Rp 0",hit:function(n){
+      if(n<nisab)return {rows:[["Status","Belum wajib zakat (di bawah nisab "+rp(nisab)+")"]],nominal:null};
+      var z=Math.round(n*kadar);
+      return {rows:[["Status","Wajib zakat"],["Zakat yang wajib ditunaikan",rp(z)]],nominal:z}}}}
+  if(zkTab==="fidyah"){
+    var perHari=parseAngka(d.perHari);
+    if(perHari==null)return null;
+    return {lb:"Jumlah hari tidak puasa",ph:"Mis. 3",hit:function(n){var z=n*perHari;return {rows:[["Total fidyah",rp(z)]],nominal:z}}}}
+  return null}
 /* --- Zakat: fitrah, mal, fidyah. Data dari DATA.zakat (diisi pengurus lewat Sheet) --- */
 function zakatM(){
   var b=el("iq-isi"),hd=hero("Zakat","Fitrah, mal, dan fidyah");
@@ -3875,7 +3914,13 @@ function zakatM(){
   var tk=fmt(zkTab==="fitrah"?d.uangTerkumpul:d.terkumpul);
   if(tk)tiles.push(tile("Zakat terkumpul",esc(tk),zkTab==="fitrah"&&d.berasTerkumpul?esc(d.berasTerkumpul)+" beras":""));
   var dok=dokHtml(d.dokumen,"Catatan transfer dan tunai (PDF)");
+  var kalk=zkKalk(d),
+   kalkHtml=kalk?('<div class="pc" id="zk-kalk"><h3>Hitung perkiraan '+nama.toLowerCase()+' saya</h3>'+
+    '<label class="lb" for="zk-in">'+kalk.lb+'</label><input class="fld" id="zk-in" inputmode="numeric" maxlength="12" placeholder="'+kalk.ph+'">'+
+    '<div id="zk-hasil"></div>'+
+    '<p class="note2">Perkiraan ini dihitung langsung di perangkat Anda dan tidak dikirim ke mana pun.</p></div>'):"";
   b.innerHTML=hd+sub+'<div class="pc"><p>'+intro+'</p>'+rows.map(function(r){return '<div class="bs-wl"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join("")+'</div>'+
+   kalkHtml+
    (tiles.length?'<div class="mm-tiles">'+tiles.join("")+'</div>':'')+
    (rekHtml()?'<div class="pc">'+rekHtml()+'<p class="mm-bt">Berita transfer: <b>'+nama+'</b></p></div>':'')+
    (INFAQ.qris?'<div class="pc">'+qrisHtml()+'</div>':'')+
@@ -3883,8 +3928,16 @@ function zakatM(){
    (dok?'<div class="mm-list">'+dok+'</div>':'')+
    '<p class="note2">Aplikasi hanya menampilkan total, tanpa daftar nama pemberi zakat maupun penerima.</p>';
   ikatZk(b);
-  el("mmLangsung").onclick=function(){dnWa("Assalamu'alaikum, saya ingin menyerahkan "+nama.toLowerCase()+" secara langsung. Mohon info waktu dan tempat penyerahannya. Jazakumullahu khairan.")};
-  el("mmKf").onclick=function(){kfBuka(nama)};
+  var zkNom=null,zkRingkas=null;
+  if(kalk){var inEl=el("zk-in"),hasilEl=el("zk-hasil");
+    inEl.addEventListener("input",function(){
+      var n=+(inEl.value.replace(/\D/g,"")||0);
+      if(!n){hasilEl.innerHTML="";zkNom=null;zkRingkas=null;return}
+      var r=kalk.hit(n);
+      hasilEl.innerHTML='<div class="mm-tiles">'+r.rows.map(function(x){return '<div class="mm-tile"><div class="mm-tl">'+x[0]+'</div><div class="mm-tv">'+x[1]+'</div></div>'}).join("")+'</div>';
+      zkNom=r.nominal;zkRingkas=r.rows.map(function(x){return x[0]+" "+x[1]}).join(", ")})}
+  el("mmLangsung").onclick=function(){dnWa("Assalamu'alaikum, saya ingin menyerahkan "+nama.toLowerCase()+" secara langsung"+(zkRingkas?" (perkiraan saya: "+zkRingkas+")":"")+". Mohon info waktu dan tempat penyerahannya. Jazakumullahu khairan.")};
+  el("mmKf").onclick=function(){kfBuka(nama,zkNom)};
   ikatBayar(b)}
 function ikatZk(b){b.querySelectorAll("[data-zk]").forEach(function(x){x.onclick=function(){zkTab=x.dataset.zk;zakatM();var n=b.querySelector('[data-zk="'+zkTab+'"]');if(n)n.focus({preventScroll:true})}})}
 

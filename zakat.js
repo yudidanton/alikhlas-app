@@ -44,6 +44,7 @@ function beranda(b){muat(b,"zkRingkas",{},function(j){Z.ringkas=j;var p=j.period
     if(j.dana)Object.keys(DANA).forEach(function(d){var s=j.dana[d];
       isi+='<div class="pc" style="margin-top:12px"><h3>'+DANA[d]+'</h3>'+baris("Saldo uang",uang(s.saldo.uang))+(d==="mal"?"":baris("Saldo beras",angka(s.saldo.beras)+" "+x(p.satuan_beras)))+'</div>'})}
   if(terbuka()&&punya("zk_terima","zk_kelola"))isi+=tombol("zk-terima","Catat penerimaan","pri");
+  if(punya("zk_terima","zk_kelola"))isi+='<a class="btn2 sec" href="loket.html" style="width:100%;margin-top:10px">Buka loket (cetak kuitansi)</a>';
   if(terbuka()&&punya("zk_salur","zk_kelola"))isi+=tombol("zk-salur","Catat penyaluran","pri");
   if(p)isi+=tombol("zk-riwayat","Riwayat transaksi");
   if(terbuka()&&punya("zk_kelola"))isi+=tombol("zk-sesuai","Konversi beras / penyesuaian saldo");
@@ -97,7 +98,7 @@ function riwayat(b){muat(b,"zkRiwayat",{jenis:Z.jenis},function(j){Z.daftar=j.da
     if(Number(r.uang))isi.push(uang(r.uang));if(Number(r.beras))isi.push(angka(r.beras)+" "+x(satuan())+" beras");if(r.barang)isi.push(x(r.barang));
     var ket=[DANA[r.dana]||x(r.dana),x(r.tanggal)];
     if(r.jiwa)ket.push(x(r.jiwa)+" jiwa");if(r.nama_muzaki)ket.push(x(r.nama_muzaki));if(r.asnaf)ket.push((ASNAF[r.asnaf]||x(r.asnaf))+", "+x(r.jumlah_penerima)+" penerima");
-    if(r.jenis)ket.push(x(r.jenis)+": "+x(r.alasan));if(r.ganti_dari)ket.push("pengganti "+x(r.ganti_dari));ket.push("oleh "+x(r.petugas));
+    if(r.jenis)ket.push(x(r.jenis)+": "+x(r.alasan));if(r.ganti_dari)ket.push("pengganti "+x(r.ganti_dari));if(r.bukti)ket.push("bukti "+x(r.bukti));ket.push("oleh "+x(r.petugas));
     return '<div class="pc adm-it" style="margin-top:10px'+(r.status==="batal"?";opacity:.55":"")+'"><div class="at"><small>'+x(r.nomor)+(r.status==="batal"?" · DIBATALKAN":"")+'</small><b>'+isi.join(" + ")+'</b><small>'+ket.join(" · ")+'</small></div>'+
       (r.status!=="batal"&&terbuka()&&punya("zk_kelola")?'<div class="adm-act"><button type="button" class="dng" data-zkor="'+i+'">Koreksi</button></div>':'')+'</div>'}).join(""):KOSONG("Belum ada transaksi.");
   if(!punya("zk_kelola","zk_sah"))h+='<p class="note2">Hanya transaksi yang Anda catat sendiri.</p>';

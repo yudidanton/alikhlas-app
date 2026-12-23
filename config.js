@@ -3,7 +3,7 @@
    Bila tersambung ke Sheet asli, login pengurus dan tombol Simpan di aplikasi uji akan mengubah data asli.
    unitMasjid:true menyalakan layar pilihan unit dan tombol Ganti unit. */
 window.APP_CONFIG = {
-  api: "https://script.google.com/macros/s/AKfycbyY0xUHatogws6wfCLnSz-7Oo3dERYv73fA6hnszUka9L43_kLx7ZOowwtYGp57J5IakQ/exec",
+  api: "https://script.google.com/macros/s/AKfycbwyqNcPS3ySu0RAhDb6OLUft2IXC1c4kOcWmyacXq3zh5NT7UR2n9ThU8nXm9Tjfe60XQ/exec",
   unitMasjid: true,
   /* Isi sisi Masjid. Yang dikosongkan tidak ditampilkan.
      kontak: daftar yang muncul di Hubungi pengurus, mis. {j:"Ketua DKM", n:"Nama", hp:"08xx-xxxx-xxxx", u:"Keperluan"}.

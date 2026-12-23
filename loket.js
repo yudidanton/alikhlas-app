@@ -34,7 +34,7 @@ function api(aksi,isi,token){
       if(!j||j.ok!==true)throw{kode:(j&&j.kode)||"server",pesan:(j&&j.pesan)||"Jawaban server tidak dikenal."};return j})}
 
 function segarPeriode(){var s=sesi();if(!s||!s.tok)return Promise.resolve();
-  return api("zkRingkas",{},s.tok).then(function(j){var d=data();d.periode=j.periode||null;simpan(d);pesanSambung=""})
+  return api("zkRingkas",{},s.tok).then(function(j){var d=data();d.periode=j.periode||null;d.infaq=!!j.fiturInfaq;simpan(d);pesanSambung=""})
     .catch(function(e){if(e.kode==="belum_masuk")tokenHabis();else if(e.kode!=="jaringan")pesanSambung=e.pesan})}
 function tokenHabis(){var s=sesi();if(s){s.tok=null;setSesi(s)}}
 
@@ -52,26 +52,71 @@ function kirim(){
       ubahItem(i.id_klien,{status:"gagal",pesan:e.pesan});return true})
     .then(function(lanjut){sibuk=false;gambarDaftar();gambarPita();if(lanjut)return kirim()})}
 
+/* ---------- niat ---------- */
+var UNTUK={diri:"Diri sendiri",keluarga:"Diri sendiri dan keluarga",istri:"Istri",anakl:"Anak laki-laki",anakp:"Anak perempuan",lain:"Orang lain (diwakilkan)"},
+    SEBAB={sakit:"Sakit berat atau lanjut usia",qadha:"Terlambat qadha puasa",lain:"Sebab lain"};
+var AWAL="نَوَيْتُ أَنْ أُخْرِجَ ",AKHIR=" فَرْضًا لِلّٰهِ تَعَالَى",FITRAH=AWAL+"زَكَاةَ الْفِطْرِ ",L="Nawaitu an ukhrija zakātal fithri ",R=" fardhan lillāhi ta‘ālā",A="Aku niat mengeluarkan zakat fitrah ",K=", fardu karena Allah Ta‘ala.";
+/* lafal fitrah dan fidyah mengikuti NU Online / yang lazim dipakai; "…" diganti nama bila diisi */
+function niat(dana,untuk,sebab,nama){
+  var n=nama||"…",ns=nama?" "+nama:" (sebut nama)";
+  if(dana==="fitrah")return {
+    diri:[FITRAH+"عَنْ نَفْسِيْ"+AKHIR,L+"‘an nafsī"+R,A+"untuk diriku sendiri"+K],
+    keluarga:[FITRAH+"عَنِّيْ وَعَنْ جَمِيْعِ مَا يَلْزَمُنِيْ نَفَقَاتُهُمْ شَرْعًا"+AKHIR,L+"‘annī wa ‘an jamī‘i mā yalzamunī nafaqātuhum syar‘an"+R,A+"untuk diriku dan semua orang yang nafkahnya menjadi tanggunganku"+K],
+    istri:[FITRAH+"عَنْ زَوْجَتِيْ"+AKHIR,L+"‘an zaujatī"+R,A+"untuk istriku"+ns+K],
+    anakl:[FITRAH+"عَنْ وَلَدِيْ "+n+AKHIR,L+"‘an waladī"+ns+R,A+"untuk anak laki-lakiku"+ns+K],
+    anakp:[FITRAH+"عَنْ بِنْتِيْ "+n+AKHIR,L+"‘an bintī"+ns+R,A+"untuk anak perempuanku"+ns+K],
+    lain:[FITRAH+"عَنْ "+n+AKHIR,L+"‘an"+ns+R,A+"untuk"+ns+K]}[untuk];
+  if(dana==="mal"&&untuk==="diri")return [AWAL+"زَكَاةَ مَالِيْ"+AKHIR,"Nawaitu an ukhrija zakāta mālī"+R,"Aku niat mengeluarkan zakat hartaku"+K];
+  if(dana==="fidyah"&&untuk==="diri"&&sebab==="sakit")return [AWAL+"هٰذِهِ الْفِدْيَةَ لِإِفْطَارِ صَوْمِ رَمَضَانَ"+AKHIR,"Nawaitu an ukhrija hādzihil fidyata li ifthāri shaumi Ramadhāna"+R,"Aku niat mengeluarkan fidyah ini karena tidak berpuasa Ramadhan"+K];
+  if(dana==="fidyah"&&untuk==="diri"&&sebab==="qadha")return [AWAL+"هٰذِهِ الْفِدْيَةَ عَنْ تَأْخِيْرِ قَضَاءِ صَوْمِ رَمَضَانَ"+AKHIR,"Nawaitu an ukhrija hādzihil fidyata ‘an ta’khīri qadhā’i shaumi Ramadhāna"+R,"Aku niat mengeluarkan fidyah ini karena terlambat mengqadha puasa Ramadhan"+K];
+  /* selain itu tidak menampilkan lafal Arab yang belum diperiksa */
+  return ["","","Niatkan dalam hati: "+(dana==="mal"?"mengeluarkan zakat harta":"membayar fidyah")+(untuk==="diri"?"":" untuk "+(nama||UNTUK[untuk].toLowerCase()))+", karena Allah Ta‘ala."]}
+function tampilNiat(){
+  var dana=$("f-dana").value,untuk=$("f-untuk").value,nama=$("k-nama").hidden?"":$("f-nama_niat").value.trim(),t=niat(dana,untuk,$("f-sebab").value,nama);
+  var w=document.createElement("div");w.id="niat";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Niat");
+  w.innerHTML='<div><h2>Niat '+x(DANA[dana].toLowerCase())+'</h2><p>'+x(UNTUK[untuk])+'</p>'+(t[0]?'<p class="arab" lang="ar" dir="rtl">'+x(t[0])+'</p><p class="latin">'+x(t[1])+'</p>':"")+'<p class="arti">'+x(t[2])+'</p>'+
+    (untuk==="lain"||untuk==="anakl"||untuk==="anakp"?'<p class="kecil">Untuk anak yang sudah balig atau orang lain, pastikan sudah ada izinnya.</p>':"")+'<button type="button" class="utama">Selesai membaca</button></div>';
+  var asal=document.activeElement,tutup=function(){w.remove();document.removeEventListener("keydown",esc);document.body.style.overflow="";if(asal)asal.focus()},esc=function(e){if(e.key==="Escape")tutup()};
+  w.querySelector("button").onclick=tutup;document.addEventListener("keydown",esc);document.body.appendChild(w);document.body.style.overflow="hidden";w.querySelector("button").focus({preventScroll:true})}
+
+/* ---------- stempel: disimpan hanya di perangkat ini, tidak ikut di repo ---------- */
+function stempel(){try{var s=localStorage.getItem("loket_stempel")||"";return s.indexOf("data:image/")===0?s:""}catch(e){return ""}}
+function pilihStempel(ev){
+  var f=ev.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){var k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    try{localStorage.setItem("loket_stempel",c.toDataURL("image/png"));gambarStempel()}catch(e){alert("Gambar stempel tidak bisa disimpan di perangkat ini.")}};
+  im.onerror=function(){URL.revokeObjectURL(u);alert("Berkas itu bukan gambar yang bisa dibaca.")};im.src=u}
+function gambarStempel(){var el=$("cap");if(!el)return;var s=stempel();
+  el.innerHTML=s?'<img src="'+x(s)+'" alt="Stempel DKM terpasang"> <button type="button" id="cap-hapus">Hapus stempel</button>':'<span class="kecil">Belum ada. Kuitansi dicetak dengan kotak kosong untuk dicap manual.</span>';
+  if(s)$("cap-hapus").onclick=function(){try{localStorage.removeItem("loket_stempel")}catch(e){}$("a-cap").value="";gambarStempel()}}
+
 /* ---------- cetak ---------- */
 function slip(i,salinan){
   var v=i.isi,b=[["Kode kuitansi",i.kode],["Nomor resmi",i.nomor||"menyusul"],["Waktu",jam(i.dibuat)],["Jenis",DANA[v.dana]+" "+i.tahun_h+" H"],["Nama muzaki",v.nama_muzaki||"-"]];
+  if(v.untuk)b.push(["Untuk",UNTUK[v.untuk]]);
   if(v.dana==="fitrah")b.push(["Jumlah jiwa",v.jiwa]);
-  if(v.uang)b.push(["Uang",rp(v.uang.replace(/\./g,""))]);
+  if(v.uang)b.push(["Uang zakat",rp(angka(v.uang))]);
+  if(angka(v.infaq))b.push(["Infaq",rp(angka(v.infaq))]);
+  if(angka(v.infaq)&&v.uang)b.push(["Total uang",rp(angka(v.uang)+angka(v.infaq))]);
   if(v.beras)b.push(["Beras",v.beras.replace(".",",")+" "+i.satuan]);
   if(v.barang)b.push(["Barang",v.barang]);
   b.push(["Cara",METODE[v.metode]]);if(v.keterangan)b.push(["Keterangan",v.keterangan]);
   return '<div class="slip"><h3>KUITANSI ZAKAT</h3><p class="tengah">Masjid Jami\' Al-Ikhlas, Serua</p><p class="tengah"><b>'+salinan+'</b></p><table>'+
     b.map(function(r){return "<tr><td>"+x(r[0])+"</td><td>"+x(r[1])+"</td></tr>"}).join("")+
-    '</table><p class="ttd">Penerima,<br><br><br>'+x(i.petugas)+"</p></div>"}
+    '</table><div class="ttd"><div class="cap">'+(stempel()?'<img src="'+x(stempel())+'" alt="">':"<span>Stempel DKM</span>")+'</div><div>Penerima,<br><br><br>'+x(i.petugas)+"</div></div></div>"}
 function cetak(i){
   var k=atur().kertas,lebar=k==="58"?"50mm":k==="80"?"72mm":"";
   $("gaya-cetak").textContent=lebar?"@media print{@page{margin:0}#kertas{width:"+lebar+";margin:0 2mm;font-size:"+(k==="58"?"9pt":"10pt")+"}.slip+.slip{break-before:page}}"
     :"@media print{@page{margin:10mm}#kertas{font-size:10.5pt}.slip+.slip{border-top:1px dashed #000;margin-top:5mm;padding-top:5mm}}";
   $("kertas").innerHTML=slip(i,"Salinan untuk muzaki")+slip(i,"Salinan untuk pengurus");
-  window.print()}
+  Promise.all(Array.prototype.map.call($("kertas").querySelectorAll("img"),function(m){return m.decode().catch(function(){})})).then(function(){window.print()})}
 
 /* ---------- catat ---------- */
+function angka(s){return +String(s||"").replace(/\./g,"")||0}
 function periksa(v){
+  if(v.infaq&&!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(v.infaq))return "Infaq harus Rupiah bulat, mis. 20.000";
+  if(!angka(v.infaq))v.infaq="";
   if(v.uang&&!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(v.uang))return "Uang harus Rupiah bulat, mis. 45.000";
   if(v.uang&&+v.uang.replace(/\./g,"")===0)v.uang="";
   if(v.beras&&!/^\d{1,6}([.,]\d{1,2})?$/.test(v.beras))return "Beras harus angka, mis. 3,5";
@@ -82,10 +127,10 @@ function periksa(v){
 function catat(ev){
   ev.preventDefault();
   var s=sesi(),d=data(),p=d.periode;if(!s||!p||p.status!=="terbuka")return;
-  var v={};["dana","jiwa","nama_muzaki","metode","uang","beras","barang","keterangan"].forEach(function(n){v[n]=$("f-"+n).value.trim()});
+  var v={};["dana","untuk","jiwa","nama_muzaki","metode","uang","beras","infaq","barang","keterangan"].forEach(function(n){var e=$("f-"+n);v[n]=e?e.value.trim():""});
   if(v.dana!=="fitrah")v.jiwa="";if(v.dana==="mal")v.beras="";
   var salah=periksa(v);if(salah){alert(salah);return}
-  var ringkas=DANA[v.dana]+(v.jiwa?", "+v.jiwa+" jiwa":"")+(v.uang?"\nUang: Rp "+v.uang:"")+(v.beras?"\nBeras: "+v.beras+" "+p.satuan_beras:"")+(v.barang?"\nBarang: "+v.barang:"")+"\nNama: "+(v.nama_muzaki||"-");
+  var ringkas=DANA[v.dana]+(v.jiwa?", "+v.jiwa+" jiwa":"")+(v.uang?"\nUang: Rp "+v.uang:"")+(v.beras?"\nBeras: "+v.beras+" "+p.satuan_beras:"")+(v.barang?"\nBarang: "+v.barang:"")+(v.infaq?"\nInfaq: Rp "+v.infaq:"")+"\nUntuk: "+UNTUK[v.untuk]+"\nNama: "+(v.nama_muzaki||"-");
   if(!confirm("Simpan dan buat kuitansi?\n\n"+ringkas))return;
   d=data();d.seq++;
   var item={id_klien:crypto.randomUUID?crypto.randomUUID():"loket-"+Date.now()+"-"+acak(8),kode:"KW-"+d.dev+"-"+("000"+d.seq).slice(-4),u:s.u,petugas:s.nama,dibuat:new Date().toISOString(),tanggal:hariIni(),periode:p.id,tahun_h:p.tahun_h,satuan:p.satuan_beras,isi:v,status:"antre",nomor:"",pesan:""};
@@ -107,18 +152,20 @@ function gambar(){
   var p=data().periode,bisa=p&&p.status==="terbuka",a=atur();
   m.className="dua";
   m.innerHTML='<div id="pita" class="pita"></div><section class="kartu"><h2>Penerimaan baru</h2>'+(!bisa?'<p>Belum ada periode terbuka yang dikenal perangkat ini. Sambungkan internet lalu muat ulang, atau minta pengelola membuka periode di Panel pengurus.</p>':
-    '<form id="f-form" autocomplete="off"><div class="dwi"><div><label for="f-dana">Jenis dana</label><select id="f-dana">'+opsi(DANA,"fitrah")+'</select></div><div id="k-jiwa"><label for="f-jiwa">Jumlah jiwa</label><input id="f-jiwa" inputmode="numeric" maxlength="4"></div></div><p class="kecil" id="saran"></p>'+
+    '<form id="f-form" autocomplete="off"><div class="dwi"><div><label for="f-dana">Jenis dana</label><select id="f-dana">'+opsi(DANA,"fitrah")+'</select></div><div><label for="f-untuk">Zakat untuk</label><select id="f-untuk">'+opsi(UNTUK,"diri")+'</select></div></div><div id="k-sebab"><label for="f-sebab">Sebab fidyah</label><select id="f-sebab">'+opsi(SEBAB,"sakit")+'</select></div><div id="k-nama"><label for="f-nama_niat">Nama yang dizakati (hanya untuk teks niat, tidak disimpan)</label><input id="f-nama_niat" maxlength="60"></div><button type="button" id="b-niat">Tampilkan niat untuk muzaki</button><div class="dwi"><div id="k-jiwa"><label for="f-jiwa">Jumlah jiwa</label><input id="f-jiwa" inputmode="numeric" maxlength="4"></div></div><p class="kecil" id="saran"></p>'+
     '<label for="f-nama_muzaki">Nama muzaki (boleh kosong)</label><input id="f-nama_muzaki" maxlength="80"><div class="dwi"><div><label for="f-uang">Uang (Rp)</label><input id="f-uang" inputmode="numeric" maxlength="15"></div><div id="k-beras"><label for="f-beras">Beras ('+x(p.satuan_beras)+')</label><input id="f-beras" inputmode="decimal" maxlength="9"></div></div>'+
-    '<label for="f-metode">Cara penerimaan</label><select id="f-metode">'+opsi(METODE,"langsung")+'</select><label for="f-barang">Barang lain (boleh kosong)</label><input id="f-barang" maxlength="200"><label for="f-keterangan">Keterangan (boleh kosong)</label><input id="f-keterangan" maxlength="300"><button class="utama">Simpan dan buat kuitansi</button></form>')+
-    '<div class="dwi"><div><label for="a-kertas">Ukuran kertas</label><select id="a-kertas">'+opsi(KERTAS,a.kertas)+'</select></div><div><label style="margin-top:36px"><input type="checkbox" id="a-oto"'+(a.otomatis?" checked":"")+'>Buka cetak setelah simpan</label></div></div></section>'+
+    (data().infaq?'<label for="f-infaq">Infaq tambahan (Rp, boleh kosong)</label><input id="f-infaq" inputmode="numeric" maxlength="15">':"")+
+    '<label for="f-metode">Cara penerimaan</label><select id="f-metode">'+opsi(METODE,"langsung")+'</select><details><summary>Barang lain dan keterangan</summary><label for="f-barang">Barang lain (boleh kosong)</label><input id="f-barang" maxlength="200"><label for="f-keterangan">Keterangan (boleh kosong)</label><input id="f-keterangan" maxlength="300"></details><button class="utama">Simpan dan buat kuitansi</button></form>')+
+    '<details><summary>Pengaturan cetak dan stempel</summary><div class="dwi"><div><label for="a-kertas">Ukuran kertas</label><select id="a-kertas">'+opsi(KERTAS,a.kertas)+'</select></div><div><label style="margin-top:36px"><input type="checkbox" id="a-oto"'+(a.otomatis?" checked":"")+'>Buka cetak setelah simpan</label></div></div><label for="a-cap">Stempel DKM (gambar, sebaiknya PNG tanpa latar)</label><input type="file" id="a-cap" accept="image/*"><div id="cap" class="baris-tombol"></div></details></section>'+
     '<section class="kartu" id="daftar"></section>';
-  if(bisa){$("f-form").onsubmit=catat;["f-dana","f-jiwa"].forEach(function(id){$(id).addEventListener("input",segarSaran)});segarSaran()}
+  if(bisa){$("f-form").onsubmit=catat;["f-dana","f-untuk","f-jiwa"].forEach(function(id){$(id).addEventListener("input",segarSaran)});$("b-niat").onclick=tampilNiat;segarSaran()}
+  $("a-cap").onchange=pilihStempel;gambarStempel();
   var ubah=function(){try{localStorage.setItem(K_ATUR,JSON.stringify({kertas:$("a-kertas").value,otomatis:$("a-oto").checked}))}catch(e){}};
   $("a-kertas").onchange=ubah;$("a-oto").onchange=ubah;
   $("keluar").onclick=keluar;gambarPita();gambarDaftar()}
 function opsi(o,v){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===v?" selected":"")+">"+x(o[k])+"</option>"}).join("")}
 function segarSaran(){if(!$("f-dana"))return;var p=data().periode,dn=$("f-dana").value,n=+$("f-jiwa").value,s=[];
-  $("k-jiwa").hidden=dn!=="fitrah";$("k-beras").hidden=dn==="mal";
+  $("k-jiwa").hidden=dn!=="fitrah";$("k-beras").hidden=dn==="mal";$("k-sebab").hidden=dn!=="fidyah";$("k-nama").hidden=["istri","anakl","anakp","lain"].indexOf($("f-untuk").value)<0;
   if(dn==="fitrah"&&n>0&&p.uang_per_jiwa)s.push(rp(n*p.uang_per_jiwa));if(dn==="fitrah"&&n>0&&p.beras_per_jiwa)s.push(desimal(n*p.beras_per_jiwa)+" "+p.satuan_beras);
   $("saran").textContent=s.length?"Besaran untuk "+n+" jiwa: "+s.join(" atau "):""}
 function gambarPita(){
@@ -131,11 +178,11 @@ function gambarPita(){
   el.textContent=t.join(" ");el.className="pita"+(!semua.length&&s.tok&&!pesanSambung&&navigator.onLine?" baik":"")}
 function gambarDaftar(){
   var el=$("daftar");if(!el)return;
-  var items=data().items.slice().reverse(),h=hariIni(),uang=0,beras={},n=0,jiwa=0;
-  items.forEach(function(i){if(i.tanggal!==h)return;n++;uang+=+(i.isi.uang||"").replace(/\./g,"")||0;jiwa+=+i.isi.jiwa||0;if(i.isi.beras)beras[i.satuan]=(beras[i.satuan]||0)+(+i.isi.beras.replace(",","."))});
-  el.innerHTML="<h2>Dicatat di perangkat ini hari ini</h2>"+'<div class="angka"><span>Kuitansi</span><b>'+n+'</b></div><div class="angka"><span>Jiwa</span><b>'+jiwa+'</b></div><div class="angka"><span>Uang</span><b>'+rp(uang)+'</b></div><div class="angka"><span>Beras</span><b>'+(Object.keys(beras).map(function(k){return desimal(beras[k])+" "+x(k)}).join(", ")||"0")+'</b></div><p class="kecil">Untuk mencocokkan kas loket. Koreksi yang dilakukan lewat Panel pengurus tidak ikut terhitung di sini.</p>'+
+  var items=data().items.slice().reverse(),h=hariIni(),uang=0,infaq=0,beras={},n=0,jiwa=0;
+  items.forEach(function(i){if(i.tanggal!==h)return;n++;uang+=+(i.isi.uang||"").replace(/\./g,"")||0;jiwa+=+i.isi.jiwa||0;infaq+=angka(i.isi.infaq);if(i.isi.beras)beras[i.satuan]=(beras[i.satuan]||0)+(+i.isi.beras.replace(",","."))});
+  el.innerHTML="<h2>Dicatat di perangkat ini hari ini</h2>"+'<div class="angka"><span>Kuitansi</span><b>'+n+'</b></div><div class="angka"><span>Jiwa</span><b>'+jiwa+'</b></div><div class="angka"><span>Uang zakat</span><b>'+rp(uang)+'</b></div><div class="angka"><span>Infaq</span><b>'+rp(infaq)+'</b></div><div class="angka"><span>Beras</span><b>'+(Object.keys(beras).map(function(k){return desimal(beras[k])+" "+x(k)}).join(", ")||"0")+'</b></div><p class="kecil">Untuk mencocokkan kas loket. Koreksi yang dilakukan lewat Panel pengurus tidak ikut terhitung di sini.</p>'+
     '<div class="baris-tombol"><button type="button" id="b-kirim"'+(sibuk?" disabled":"")+">"+(sibuk?"Mengirim…":"Kirim sekarang")+'</button><button type="button" id="b-unduh">Unduh cadangan</button></div>'+
-    items.map(function(i){var v=i.isi,isi=[];if(v.uang)isi.push(rp(v.uang.replace(/\./g,"")));if(v.beras)isi.push(x(v.beras)+" "+x(i.satuan));if(v.barang)isi.push(x(v.barang));
+    items.map(function(i){var v=i.isi,isi=[];if(v.uang)isi.push(rp(v.uang.replace(/\./g,"")));if(v.beras)isi.push(x(v.beras)+" "+x(i.satuan));if(v.barang)isi.push(x(v.barang));if(angka(v.infaq))isi.push("infaq "+rp(angka(v.infaq)));
       var st=i.status==="terkirim"?"Terkirim "+x(i.nomor):i.status==="gagal"?"Ditolak server: "+x(i.pesan):"Belum terkirim";
       return '<div class="it"><div><b>'+isi.join(" + ")+'</b><span class="kecil">'+x(i.kode)+" · "+x(DANA[v.dana])+" · "+x(v.nama_muzaki||"tanpa nama")+" · "+x(i.petugas)+'</span><br><span class="kecil st '+i.status+'">'+st+'</span></div><div class="baris-tombol" style="margin:0"><button type="button" data-cetak="'+x(i.id_klien)+'">Cetak</button>'+(i.status==="gagal"?'<button type="button" data-ulang="'+x(i.id_klien)+'">Kirim ulang</button>':"")+"</div></div>"}).join("");
   $("b-kirim").onclick=function(){if(!navigator.onLine){alert("Belum ada internet.");return}segarPeriode().then(kirim).then(function(){gambarPita()})};
@@ -143,7 +190,7 @@ function gambarDaftar(){
   el.querySelectorAll("[data-cetak]").forEach(function(b){b.onclick=function(){var i=data().items.filter(function(i){return i.id_klien===b.dataset.cetak})[0];if(i)cetak(i)}});
   el.querySelectorAll("[data-ulang]").forEach(function(b){b.onclick=function(){ubahItem(b.dataset.ulang,{status:"antre",pesan:""});gambarDaftar();kirim()}})}
 function unduh(){
-  var kol=["kode","nomor","status","dibuat","petugas","dana","jiwa","nama_muzaki","uang","beras","satuan","barang","metode","keterangan"];
+  var kol=["kode","nomor","status","dibuat","petugas","dana","jiwa","nama_muzaki","uang","beras","satuan","barang","infaq","untuk","metode","keterangan"];
   var sel=function(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   var csv="﻿"+[kol.join(",")].concat(data().items.map(function(i){return kol.map(function(k){return sel(k in i?i[k]:i.isi[k])}).join(",")})).join("\r\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="cadangan-loket-"+hariIni()+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
@@ -170,7 +217,7 @@ function keluar(){
 /* ---------- mulai ---------- */
 function sambung(){segarPeriode().then(function(){var f=$("f-form");if(!f||!adaIsian())gambar();return kirim()}).then(gambarPita)}
 /* jangan gambar ulang formulir yang sedang diisi */
-function adaIsian(){return ["jiwa","nama_muzaki","uang","beras","barang","keterangan"].some(function(n){var e=$("f-"+n);return e&&e.value})}
+function adaIsian(){return ["jiwa","nama_muzaki","nama_niat","uang","beras","infaq","barang","keterangan"].some(function(n){var e=$("f-"+n);return e&&e.value})}
 addEventListener("online",sambung);
 addEventListener("offline",function(){gambarPita()});
 addEventListener("storage",function(){gambarDaftar();gambarPita()});

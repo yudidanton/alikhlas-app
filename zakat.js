@@ -56,7 +56,7 @@ function beranda(b){muat(b,"zkRingkas",{},function(j){Z.ringkas=j;var p=j.period
 /* ---------- formulir transaksi (dipakai juga untuk pengganti saat koreksi) ---------- */
 function medan(jenis,f){
   var fitrahDulu=f.dana||"fitrah",h=pilih("zf-dana","Jenis dana",fitrahDulu,DANA);
-  if(jenis==="terima")h+='<div id="zf-jiwaBox">'+isian("zf-jiwa","Jumlah jiwa",f.jiwa,BULAT)+'<p class="note2" id="zf-saran" style="text-align:left"></p></div>'+isian("zf-nama_muzaki","Nama muzaki (boleh kosong)",f.nama_muzaki)+pilih("zf-metode","Cara penerimaan",f.metode||"langsung",METODE);
+  if(jenis==="terima")h+='<div id="zf-jiwaBox">'+isian("zf-jiwa","Jumlah jiwa",f.jiwa,BULAT)+'<p class="note2" id="zf-saran" style="text-align:left"></p></div>'+isian("zf-nama_muzaki","Nama muzaki (boleh kosong)",f.nama_muzaki)+pilih("zf-metode","Cara penerimaan",f.metode||"langsung",METODE)+(Z.ringkas.fiturInfaq?isian("zf-infaq","Infaq tambahan (Rp, boleh kosong)",f.infaq||"",UANG):"");
   if(jenis==="salur")h+=pilih("zf-asnaf","Golongan asnaf",f.asnaf||"",Object.assign({"":"Pilih asnaf"},ASNAF))+isian("zf-jumlah_penerima","Jumlah penerima",f.jumlah_penerima,BULAT)+'<p class="note2" id="zf-saldo" style="text-align:left"></p>';
   h+=isian("zf-uang","Uang (Rp)",f.uang||"",UANG)+'<div id="zf-berasBox">'+isian("zf-beras","Beras ("+x(satuan())+")",f.beras||"",DES)+'</div>';
   h+=isian("zf-barang","Barang lain (boleh kosong)",f.barang,'maxlength="200"')+isian("zf-bukti","Nomor bukti atau kuitansi (boleh kosong)",f.bukti)+isian("zf-keterangan","Keterangan (boleh kosong)",f.keterangan,'maxlength="300"')+isian("zf-tanggal","Tanggal (kosong = hari ini)",f.tanggal,TGL);
@@ -72,7 +72,7 @@ function ikatMedan(jenis,f){
   Array.prototype.forEach.call($("pb-login").querySelectorAll("[id^='zf-']"),function(e){e.addEventListener("input",segar)});segar()}
 function kirimIsi(f){var o=Object.assign({},f);o.satuan_beras=satuan();if(o.dana==="mal")o.beras="";return o}
 function ringkasIsi(jenis,f){var s=[DANA[f.dana]];
-  if(f.uang)s.push("Uang: Rp "+f.uang);if(f.beras&&f.dana!=="mal")s.push("Beras: "+f.beras+" "+satuan());if(f.barang)s.push("Barang: "+f.barang);
+  if(f.uang)s.push("Uang: Rp "+f.uang);if(f.beras&&f.dana!=="mal")s.push("Beras: "+f.beras+" "+satuan());if(f.barang)s.push("Barang: "+f.barang);if(jenis==="terima"&&f.infaq)s.push("Infaq: Rp "+f.infaq);
   if(jenis==="terima"&&f.dana==="fitrah")s.push("Jiwa: "+(f.jiwa||"-"));if(jenis==="salur")s.push("Asnaf: "+(ASNAF[f.asnaf]||"-")+", penerima: "+(f.jumlah_penerima||"-"));
   return s.join("\n")}
 
@@ -95,7 +95,7 @@ function formCatat(b,jenis){
 function riwayat(b){muat(b,"zkRiwayat",{jenis:Z.jenis},function(j){Z.daftar=j.daftar;
   var h='<div class="mm-sub" role="group" aria-label="Jenis transaksi">'+Object.keys(JENIS).map(function(k){return '<button type="button" data-zj="'+k+'" aria-selected="'+(Z.jenis===k)+'">'+(k==="sesuai"?"Penyesuaian":JENIS[k])+'</button>'}).join("")+'</div>';
   h+=j.daftar.length?j.daftar.map(function(r,i){var isi=[];
-    if(Number(r.uang))isi.push(uang(r.uang));if(Number(r.beras))isi.push(angka(r.beras)+" "+x(satuan())+" beras");if(r.barang)isi.push(x(r.barang));
+    if(Number(r.uang))isi.push(uang(r.uang));if(Number(r.beras))isi.push(angka(r.beras)+" "+x(satuan())+" beras");if(r.barang)isi.push(x(r.barang));if(Number(r.infaq))isi.push("infaq "+uang(r.infaq));
     var ket=[DANA[r.dana]||x(r.dana),x(r.tanggal)];
     if(r.jiwa)ket.push(x(r.jiwa)+" jiwa");if(r.nama_muzaki)ket.push(x(r.nama_muzaki));if(r.asnaf)ket.push((ASNAF[r.asnaf]||x(r.asnaf))+", "+x(r.jumlah_penerima)+" penerima");
     if(r.jenis)ket.push(x(r.jenis)+": "+x(r.alasan));if(r.ganti_dari)ket.push("pengganti "+x(r.ganti_dari));if(r.bukti)ket.push("bukti "+x(r.bukti));ket.push("oleh "+x(r.petugas));
@@ -105,7 +105,7 @@ function riwayat(b){muat(b,"zkRiwayat",{jenis:Z.jenis},function(j){Z.daftar=j.da
   layar(b,h);
   b.querySelectorAll("[data-zj]").forEach(function(k){k.onclick=function(){Z.jenis=k.dataset.zj;admRender()}});
   b.querySelectorAll("[data-zkor]").forEach(function(k){k.onclick=function(){var r=Z.daftar[+k.dataset.zkor],f={};
-    ["dana","uang","beras","barang","bukti","keterangan","tanggal","jiwa","nama_muzaki","metode","asnaf","jumlah_penerima"].forEach(function(n){if(r[n]!==undefined&&r[n]!=="")f[n]=String(r[n])});
+    ["dana","uang","beras","barang","bukti","keterangan","tanggal","jiwa","nama_muzaki","metode","infaq","asnaf","jumlah_penerima"].forEach(function(n){if(r[n]!==undefined&&r[n]!=="")f[n]=String(r[n])});
     Z.koreksi={nomor:r.nomor,jenis:Z.jenis,f:f,alasan:""};buka("koreksi")}})})}
 function koreksi(b){var k=Z.koreksi;if(!k){Z.v="beranda";beranda(b);return}
   var bisaGanti=k.jenis!=="sesuai";
@@ -167,6 +167,8 @@ function teksMaklumat(j){var p=j.periode,s=p.satuan_beras,w=new Date(),
     return b.join("\n")}
   var t=["MAKLUMAT ZAKAT "+p.tahun_h+" H","Masjid Jami' Al-Ikhlas, Serua","Data per "+kini+(p.status==="terbuka"?" (pencatatan masih berjalan)":""),"",blok("fitrah","ZAKAT FITRAH"),"",blok("mal","ZAKAT MAL")];
   var f=j.dana.fidyah;if(f.transaksi||f.penerima||f.saldo.uang||f.saldo.beras)t.push("",blok("fidyah","FIDYAH"));
+  var inf=Object.keys(DANA).reduce(function(a,d){return a+(Number(j.dana[d].infaq)||0)},0);
+  if(inf)t.push("","Infaq yang dititipkan bersama zakat (di luar saldo zakat): "+uang(inf));
   t.push("","Barang selain uang dan beras tidak masuk hitungan di atas.");
   return t.join("\n")}
 function maklumat(b){muat(b,"zkRingkas",{},function(j){Z.ringkas=j;

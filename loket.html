@@ -32,11 +32,22 @@ button:disabled{opacity:.5;cursor:default}
 .it b{display:block}
 .st{font-weight:700}.st.antre{color:#8a5a00}.st.gagal{color:#a61b1b}.st.terkirim{color:#146c3a}
 .angka{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+details{margin-top:12px;border-top:1px solid #e8e1ca}
+summary{padding:12px 0;font-weight:700;color:#0f4a2e;cursor:pointer}
+#b-niat{width:100%;margin-top:12px;min-height:50px;border:2px solid #0f4a2e;background:#fffdf6}
+[hidden]{display:none!important}
+#niat{position:fixed;inset:0;z-index:10;overflow:auto;background:#fffdf6;display:flex;padding:24px 20px;text-align:center}
+#niat>div{margin:auto;max-width:760px;width:100%}
+#niat h2{font-size:1.5rem;margin:0}
+#niat .arab{font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:clamp(2rem,7vw,3.4rem);line-height:2.1;margin:20px 0;color:#000}
+#niat .latin{font-size:clamp(1.125rem,3.5vw,1.5rem);font-style:italic}
+#niat .arti{font-size:clamp(1.125rem,3.5vw,1.5rem)}
+#cap img{height:64px;width:auto}
 .baris-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #kertas{display:none}
 @media print{
   body{background:#fff}
-  header,main{display:none!important}
+  header,main,#niat{display:none!important}
   #kertas{display:block;color:#000;font-family:system-ui,sans-serif}
   .slip{break-inside:avoid;padding:2mm 0}
   .slip h3{margin:0;font-size:1.15em;text-align:center}
@@ -45,7 +56,10 @@ button:disabled{opacity:.5;cursor:default}
   .slip table{width:100%;border-collapse:collapse;margin:2mm 0}
   .slip td{vertical-align:top;padding:.4mm 0;overflow-wrap:anywhere}
   .slip td:first-child{width:36%}
-  .slip .ttd{margin-top:12mm;text-align:right}
+  .slip .ttd{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;margin-top:5mm;text-align:right}
+  .slip .cap{width:22mm;height:22mm;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8em}
+  .slip .cap img{max-width:100%;max-height:100%}
+  .slip .cap span{border:1px dashed #000;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 }
 </style>
 </head>

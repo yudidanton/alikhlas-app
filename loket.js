@@ -102,9 +102,9 @@ function slip(i,salinan){
   if(v.beras)b.push(["Beras",v.beras.replace(".",",")+" "+i.satuan]);
   if(v.barang)b.push(["Barang",v.barang]);
   b.push(["Cara",METODE[v.metode]]);if(v.keterangan)b.push(["Keterangan",v.keterangan]);
-  return '<div class="slip"><h3>KUITANSI ZAKAT</h3><p class="tengah">Masjid Jami\' Al-Ikhlas, Serua</p><p class="tengah"><b>'+salinan+'</b></p><table>'+
+  return '<div class="slip"><img class="logo" src="icon-192.png" alt=""><h3>KUITANSI ZAKAT</h3><p class="tengah">Masjid Jami\' Al-Ikhlas, Serua</p><p class="tengah"><b>'+salinan+'</b></p><table>'+
     b.map(function(r){return "<tr><td>"+x(r[0])+"</td><td>"+x(r[1])+"</td></tr>"}).join("")+
-    '</table><div class="ttd">'+(stempel()?'<img src="'+x(stempel())+'" alt="">':"")+'<div>Penerima,<br><br><br><br>'+x(i.petugas)+"</div></div></div>"}
+    '</table><div class="ttd">'+(stempel()?'<img src="'+x(stempel())+'" alt="">':"")+'<div>Penerima,<br><br><br><br>'+x(i.petugas)+"</div></div>"+(/muzaki/.test(salinan)?'<p class="tengah makasih">Terima kasih. Semoga Allah menerima ibadah Anda dan melimpahkan keberkahan.</p>':"")+"</div>"}
 function cetak(i){
   var k=atur().kertas,lebar=k==="58"?"50mm":k==="80"?"72mm":"";
   $("gaya-cetak").textContent=lebar?"@media print{@page{margin:0}#kertas{width:"+lebar+";margin:0 2mm;font-size:"+(k==="58"?"9pt":"10pt")+"}.slip+.slip{break-before:page}}"
@@ -144,7 +144,7 @@ function catat(ev){
 /* ---------- tampilan ---------- */
 function gambar(){
   var s=sesi();bersihkanLama();
-  $("h-kanan").innerHTML=s?x(s.nama)+' &nbsp;<button type="button" id="keluar">Ganti petugas</button>':"";
+  $("h-kanan").innerHTML=s?'<span>'+x(s.nama)+'</span><button type="button" id="keluar">Ganti</button>':"";
   var m=$("isi");
   if(!s){m.className="";
     m.innerHTML='<form class="kartu" id="masuk" style="max-width:420px;margin:0 auto;width:100%"><h2>Masuk petugas</h2><p class="kecil">Masuk memerlukan internet. Setelah masuk, pencatatan dan cetak bisa dilakukan tanpa internet.</p><label for="m-u">Nama pengguna</label><input id="m-u" autocomplete="username" autocapitalize="none" maxlength="40" required><label for="m-p">Kata sandi</label><input id="m-p" type="password" autocomplete="current-password" maxlength="100" required><button class="utama">Masuk</button></form>';

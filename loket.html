@@ -11,12 +11,19 @@
 :root{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:#f2eee0;color:#1d241f;font:16px/1.5 "PJS",system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px;background:#0f4a2e;color:#fff}
-header b{font-size:1.125rem}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:#0f4a2e;color:#fff;border-bottom:3px solid #b7791f}
+.merek{display:flex;gap:10px;align-items:center;min-width:0}
+.merek img{flex:none;border-radius:10px;border:1px solid #ffffff40}
+.merek b,.merek span{display:block;line-height:1.3}
+.merek b{font-size:1.0625rem}.merek span{font-size:.75rem;opacity:.85}
+#h-kanan{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;max-width:42%}
+#h-kanan span{max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:right;line-height:1.25;font-size:.75rem;font-weight:700}
+#h-kanan button{min-height:32px;padding:4px 14px;font-size:.8125rem;background:transparent;color:#fff;border-color:#ffffff80}
 main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){main.dua{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .kartu{background:#fffdf6;border:1px solid #ded6bd;border-radius:14px;padding:16px}
-h2{margin:0 0 8px;font-size:1.0625rem}
+h2{margin:0 0 8px;font-size:1.0625rem;color:#0f4a2e}
+.bagian{margin:20px 0 0;padding-top:14px;border-top:1px solid #e8e1ca;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a5a00}
 label{display:block;margin-top:10px;font-size:.875rem;font-weight:600}
 input,select{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #cfc6a8;border-radius:10px;background:#f7f3e6;color:inherit;font:inherit}
 input[type=checkbox]{display:inline;width:auto;margin:0 6px 0 0}
@@ -25,13 +32,13 @@ button,.tautan{min-height:42px;padding:8px 14px;border:1px solid #cfc6a8;border-
 button.utama{background:#0f4a2e;border-color:#0f4a2e;color:#fff;width:100%;margin-top:14px;min-height:50px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #b7791f;outline-offset:1px}
-.pita{grid-column:1/-1;padding:10px 14px;border-radius:10px;background:#fdf0cd;border:1px solid #e5c56a}
+.pita{grid-column:1/-1;font-size:.8125rem;padding:8px 12px;border-radius:10px;background:#fdf0cd;border:1px solid #e5c56a}
 .pita.baik{background:#e3f1e6;border-color:#a9cdb2}
 .kecil{font-size:.8125rem;color:#5d645c}
 .it{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-top:1px solid #e8e1ca}
 .it b{display:block}
 .st{font-weight:700}.st.antre{color:#8a5a00}.st.gagal{color:#a61b1b}.st.terkirim{color:#146c3a}
-.angka{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.angka{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee8d5}
 details{margin-top:12px;border-top:1px solid #e8e1ca}
 summary{padding:12px 0;font-weight:700;color:#0f4a2e;cursor:pointer}
 #b-niat{width:100%;margin-top:12px;min-height:50px;border:2px solid #0f4a2e;background:#fffdf6}
@@ -44,12 +51,16 @@ summary{padding:12px 0;font-weight:700;color:#0f4a2e;cursor:pointer}
 #niat .arti{font-size:clamp(1.125rem,3.5vw,1.5rem)}
 #cap img{height:64px;width:auto}
 .baris-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#daftar>.baris-tombol>button{flex:1 1 130px}
+.dwi:has(#f-uang){grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 #kertas{display:none}
 @media print{
   body{background:#fff}
   header,main,#niat{display:none!important}
   #kertas{display:block;color:#000;font-family:system-ui,sans-serif}
   .slip{break-inside:avoid;padding:2mm 0}
+  .slip .logo{display:block;width:16mm;height:16mm;margin:0 auto 1mm;filter:grayscale(1) invert(1) contrast(3)}
+  .slip .makasih{margin-top:4mm;padding-top:2mm;border-top:1px dashed #000}
   .slip h3{margin:0;font-size:1.15em;text-align:center}
   .slip p{margin:1mm 0}
   .slip .tengah{text-align:center}
@@ -62,7 +73,7 @@ summary{padding:12px 0;font-weight:700;color:#0f4a2e;cursor:pointer}
 </style>
 </head>
 <body>
-<header><div><b>Loket Zakat</b><br><span id="h-info">Masjid Jami' Al-Ikhlas</span></div><div id="h-kanan"></div></header>
+<header><div class="merek"><img src="icon-192.png" alt="Logo Masjid Jami' Al-Ikhlas" width="44" height="44"><div><b>Loket Zakat</b><span id="h-info">Masjid Jami' Al-Ikhlas</span></div></div><div id="h-kanan"></div></header>
 <main id="isi"></main>
 <div id="kertas"></div>
 <style id="gaya-cetak"></style>

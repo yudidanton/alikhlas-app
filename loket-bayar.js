@@ -3,7 +3,7 @@
 "use strict";
 var $=function(id){return document.getElementById(id)},QRIS="qrisbcas.png";
 var css=document.createElement("style");
-css.textContent=".qris{display:block;width:100%;max-width:320px;margin:10px auto 0;border-radius:10px;background:#fff}#b-infaq{width:100%;margin-top:14px}#b-bentuk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}#b-bentuk button[aria-pressed=true]{background:#0f4a2e;border-color:#0f4a2e;color:#fff}#b-ubah{margin-top:8px}#p-infaq{border:1px solid #ded6bd;border-radius:10px;padding:2px 12px 12px;margin-top:8px}";
+css.textContent=".qris{display:block;width:100%;max-width:320px;margin:10px auto 0;border-radius:10px;background:#fff}#b-infaq{width:100%;margin-top:14px}#b-bentuk{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin-top:12px;border:1px solid #0f4a2e;border-radius:10px;overflow:hidden}#b-bentuk button{border:0;border-radius:0;background:#fffdf6;padding:8px 4px}#b-bentuk button+button{border-left:1px solid #0f4a2e}#b-bentuk button[aria-pressed=true]{background:#0f4a2e;color:#fff}#b-bentuk button:focus-visible{outline-offset:-4px}#b-ubah{margin-top:8px}#p-infaq{border:1px solid #ded6bd;border-radius:10px;padding:2px 12px 12px;margin-top:8px}";
 document.head.appendChild(css);
 
 function periode(){try{return JSON.parse(localStorage.getItem("loket_data")).periode||{}}catch(e){return {}}}
@@ -25,6 +25,12 @@ function pasang(){
   baris.after(ubah,f.querySelector('label[for="f-metode"]'),metode,qz);
   bentuk.onclick=function(e){var b=e.target.dataset.b;if(!b||e.target.disabled)return;pilihan=b;manual=false;segar()};
   ubah.onclick=function(){manual=!manual;segar();if(manual)(pilihan==="beras"?beras:uang).focus()};
+
+  /* judul bagian formulir */
+  function judul(t){return el('<p class="bagian">'+t+'</p>')}
+  $("f-dana").closest(".dwi").before(judul("Jenis zakat"));
+  f.querySelector('label[for="f-nama_muzaki"]').before(judul("Muzaki dan besaran"));
+  f.querySelector('label[for="f-metode"]').before(judul("Pembayaran"));
 
   /* keterangan di atas tombol infaq; isian barang lain disembunyikan */
   var ket=$("f-keterangan"),lKet=f.querySelector('label[for="f-keterangan"]'),lain=ket.closest("details"),niat=$("b-niat");

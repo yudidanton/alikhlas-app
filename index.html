@@ -3906,17 +3906,26 @@ function zkKalk(d){
     var perHari=parseAngka(d.perHari);
     if(!(perHari>0))return {tak:"Besaran fidyah per hari belum diisi pengurus."};
     return {lb:"Jumlah hari tidak puasa",ph:"Mis. 3",baca:bacaBulat,salah:"Isi jumlah hari dengan angka bulat, mis. 3.",hit:function(n){var z=n*perHari;return {rows:[["Total fidyah",rp(z)]],nominal:z}}}}
+  if(zkTab==="penghasilan"){
+    var nisabP=parseAngka(d.nisab),kadarP=parseKadar(d.kadar);
+    if(!(nisabP>0)||bukanRp(d.nisab))return {tak:"Belum dapat dihitung: nilai nisab dalam Rupiah belum diisi pengurus."};
+    if(!(kadarP>0&&kadarP<=0.2))return {tak:"Belum dapat dihitung: kadar zakat belum diisi dengan benar oleh pengurus."};
+    return {lb:"Penghasilan per bulan (Rp)",ph:"Rp 0",uang:true,baca:bacaRupiah,salah:"Isi nominal dengan angka saja, mis. 10.000.000.",hit:function(n){
+      if(n*12<nisabP)return {rows:[["Status","Belum mencapai nisab setahun ("+rp(nisabP)+")"]],nominal:null};
+      var z=Math.round(n*kadarP);
+      return {rows:[["Status","Mencapai nisab"],["Perkiraan zakat penghasilan per bulan",rp(z)]],nominal:z,
+        catatan:"Zakat penghasilan di sini dihitung tanpa syarat haul, mengikuti pendapat yang banyak dipakai lembaga amil zakat."}}}}
   return null}
 /* --- Zakat: fitrah, mal, fidyah. Data dari DATA.zakat (diisi pengurus lewat Sheet) --- */
 function zakatM(){
   var b=el("iq-isi"),hd=hero("Zakat","Fitrah, mal, dan fidyah");
   if(!DATA){b.innerHTML=hd+KOSONG("Data zakat belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
   var z=DATA.zakat;if(!z){b.innerHTML=hd+KOSONG("Informasi zakat belum diisi pengurus.");return}
-  var T=[["fitrah","Fitrah"],["mal","Mal"],["fidyah","Fidyah"]],d=z[zkTab],nama={fitrah:"Zakat fitrah",mal:"Zakat mal",fidyah:"Fidyah"}[zkTab],
+  var T=[["fitrah","Fitrah"],["mal","Mal"],["penghasilan","Penghasilan"],["fidyah","Fidyah"]],d=z[zkTab],nama={fitrah:"Zakat fitrah",mal:"Zakat mal",penghasilan:"Zakat penghasilan",fidyah:"Fidyah"}[zkTab],
    sub='<div class="mm-sub" role="group" aria-label="Jenis zakat">'+T.map(function(x){return '<button type="button" data-zk="'+x[0]+'" aria-selected="'+(zkTab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(!d){b.innerHTML=hd+sub+KOSONG("Informasi "+nama.toLowerCase()+" belum diisi pengurus.");ikatZk(b);return}
-  var intro={fitrah:"Zakat fitrah ditunaikan sebelum salat Idul Fitri. Besarannya untuk setiap jiwa:",mal:"Zakat mal ditunaikan bila harta telah mencapai nisab dan haulnya.",fidyah:"Fidyah diberikan bagi yang tidak mampu berpuasa. Besarannya per hari:"}[zkTab],
-   rows={fitrah:[["Beras",fmt(d.beras)],["Uang",fmt(d.uang," per jiwa")],["Batas waktu",d.batas?tglPnjg(d.batas):""]],mal:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],fidyah:[["Per hari",fmt(d.perHari)]]}[zkTab].filter(function(r){return r[1]}),
+  var intro={fitrah:"Zakat fitrah ditunaikan sebelum salat Idul Fitri. Besarannya untuk setiap jiwa:",mal:"Zakat mal ditunaikan bila harta telah mencapai nisab dan haulnya.",penghasilan:"Zakat penghasilan ditunaikan setiap menerima penghasilan, tanpa syarat haul.",fidyah:"Fidyah diberikan bagi yang tidak mampu berpuasa. Besarannya per hari:"}[zkTab],
+   rows={fitrah:[["Beras",fmt(d.beras)],["Uang",fmt(d.uang," per jiwa")],["Batas waktu",d.batas?tglPnjg(d.batas):""]],mal:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],penghasilan:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],fidyah:[["Per hari",fmt(d.perHari)]]}[zkTab].filter(function(r){return r[1]}),
    tile=function(l,v,s){return '<div class="mm-tile"><div class="mm-tl">'+l+'</div><div class="mm-tv">'+v+'</div>'+(s?'<div class="mm-tl">'+s+'</div>':'')+'</div>'},
    tiles=[];
   var jm=(zkTab==="fidyah"&&d.pemberi!=null&&d.pemberi!=="")?d.pemberi:d.muzaki;
@@ -3975,15 +3984,15 @@ function sinkronMasjid(m){
   if(typeof admLabel==="function")admLabel();qbKartuM()}
 
 /* ---- Panel pengurus untuk keuangan masjid (peran "masjid"; pemegang peran "kas" otomatis ikut) ---- */
-ADM_PERLU.infaq="masjid";ADM_PERLU.qurban="masjid";ADM_PERLU.donasi="masjid";ADM_PERLU.zakat="masjid";ADM_PERLU.donatur="masjid";ADM_PERLU.listrik="masjid";ADM_PERLU.layanan="masjid";
+ADM_PERLU.infaq="masjid";ADM_PERLU.qurban="masjid";ADM_PERLU.donasi="masjid";ADM_PERLU.donatur="masjid";ADM_PERLU.listrik="masjid";ADM_PERLU.layanan="masjid";
 var admMenuAsli=admMenu;
 /* Panel mengikuti unit yang sedang dibuka: sisi Masjid hanya memuat bagian masjid, sisi Majelis memuat bagian majelis. */
-var ADM_MASJID=["informasi","infaq","donatur","qurban","donasi","listrik","layanan","zakat"],ADM_KEUANGAN=["infaq","donatur","qurban","donasi","listrik","layanan","zakat"];
+var ADM_MASJID=["informasi","infaq","donatur","qurban","donasi","listrik","layanan"],ADM_KEUANGAN=["infaq","donatur","qurban","donasi","listrik","layanan"];
 admMenu=function(b,t){admMenuAsli(b,t);
   var don=b.querySelector('[data-adm="donasi"]');
   var inf=b.querySelector('[data-adm="infaq"]');
   if(admBoleh("masjid")&&inf&&!b.querySelector('[data-adm="donatur"]')){var dt=inf.cloneNode(true),sd=dt.querySelector(".adm-mi");dt.setAttribute("data-adm","donatur");if(sd)sd.innerHTML=I(IC.dompet)+"Donatur tetap";inf.parentNode.insertBefore(dt,inf.nextSibling)}
-  if(admBoleh("masjid")&&don){var prev=don;[["listrik","Donasi listrik"],["layanan","Layanan masjid"],["zakat","Zakat"]].forEach(function(x){var ada=b.querySelector('[data-adm="'+x[0]+'"]');if(ada){prev=ada;return}
+  if(admBoleh("masjid")&&don){var prev=don;[["listrik","Donasi listrik"],["layanan","Layanan masjid"]].forEach(function(x){var ada=b.querySelector('[data-adm="'+x[0]+'"]');if(ada){prev=ada;return}
     var z=don.cloneNode(true),sp=z.querySelector(".adm-mi");z.setAttribute("data-adm",x[0]);if(sp)sp.innerHTML=I(IC.dompet)+x[1];prev.parentNode.insertBefore(z,prev.nextSibling);prev=z})}
   var side=mm(),tersaring=0;
   [].slice.call(b.querySelectorAll(".adm-list [data-adm]")).forEach(function(x){var v=x.getAttribute("data-adm");
@@ -4000,23 +4009,6 @@ admInfaq=function(b,t){admInfaqAsli(b,t);
   el("iq-simpan").onclick=function(){admJalan(el("iq-simpan"),"Menyimpan…",async function(){try{
     await api("simpanInfaq",{rekening:el("iq-rek").value,qris:el("iq-qris").value,wa:el("iq-wa").value,dokumenMasjid:el("iq-dm").value,dokumenSosial:el("iq-ds").value});
     await admSegar();say("Tersimpan");admGo("infaq")}catch(e){admGalat(e)}})}};
-function admZakat(b,t){
-  t.textContent="Zakat";
-  var z=(ADM.data&&ADM.data.zakat)||{},f=z.fitrah||{},m=z.mal||{},d=z.fidyah||{},
-   fl=function(id,lab,val,o){o=o||{};return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><input class="fld" id="'+id+'" '+(o.t||"")+' maxlength="'+(o.m||40)+'" value="'+esc(val==null?"":val)+'">'},
-   num='inputmode="numeric"',dk='type="url" placeholder="https://"';
-  b.innerHTML=admAtas("menu","Panel pengurus")+
-   '<div class="pc"><h3>Zakat fitrah</h3>'+fl("zk-f-beras","Beras per jiwa",f.beras)+admCat("Contoh: 2,5 kg")+fl("zk-f-uang","Uang per jiwa (Rp)",f.uang,{t:num,m:12})+fl("zk-f-batas","Batas waktu",f.batas,{t:'type="date"',m:10})+fl("zk-f-muzaki","Jumlah muzaki",f.muzaki,{t:num,m:7})+fl("zk-f-ut","Zakat terkumpul, uang (Rp)",f.uangTerkumpul,{t:num,m:14})+fl("zk-f-bt","Zakat terkumpul, beras",f.berasTerkumpul)+fl("zk-f-dok","Tautan dokumen PDF (boleh kosong)",f.dokumen,{t:dk,m:300})+'</div>'+
-   '<div class="pc" style="margin-top:14px"><h3>Zakat mal</h3>'+fl("zk-m-nisab","Nisab",m.nisab,{m:60})+fl("zk-m-kadar","Kadar",m.kadar,{m:20})+admCat("Contoh: 2,5%")+fl("zk-m-muzaki","Jumlah muzaki",m.muzaki,{t:num,m:7})+fl("zk-m-ut","Zakat terkumpul (Rp)",m.terkumpul,{t:num,m:14})+fl("zk-m-dok","Tautan dokumen PDF (boleh kosong)",m.dokumen,{t:dk,m:300})+'</div>'+
-   '<div class="pc" style="margin-top:14px"><h3>Fidyah</h3>'+fl("zk-d-hari","Besaran per hari (Rp)",d.perHari,{t:num,m:12})+fl("zk-d-pemberi","Jumlah pemberi",d.pemberi,{t:num,m:7})+fl("zk-d-ut","Fidyah terkumpul (Rp)",d.terkumpul,{t:num,m:14})+fl("zk-d-dok","Tautan dokumen PDF (boleh kosong)",d.dokumen,{t:dk,m:300})+'</div>'+
-   admCat("Aplikasi hanya menampilkan total: jumlah muzaki dan zakat terkumpul. Tidak ada nama pemberi maupun penerima. Kolom yang dikosongkan tidak ditampilkan.")+
-   '<button type="button" class="btn2 pri" id="zk-simpan" style="width:100%;margin-top:14px">Simpan</button>';
-  el("zk-simpan").onclick=function(){admJalan(el("zk-simpan"),"Menyimpan…",async function(){try{
-    var v=function(i){return el(i).value};
-    await api("simpanZakat",{fitrah_beras:v("zk-f-beras"),fitrah_uang:v("zk-f-uang"),fitrah_batas:v("zk-f-batas"),fitrah_muzaki:v("zk-f-muzaki"),fitrah_uangTerkumpul:v("zk-f-ut"),fitrah_berasTerkumpul:v("zk-f-bt"),fitrah_dokumen:v("zk-f-dok"),
-      mal_nisab:v("zk-m-nisab"),mal_kadar:v("zk-m-kadar"),mal_muzaki:v("zk-m-muzaki"),mal_terkumpul:v("zk-m-ut"),mal_dokumen:v("zk-m-dok"),
-      fidyah_perHari:v("zk-d-hari"),fidyah_pemberi:v("zk-d-pemberi"),fidyah_terkumpul:v("zk-d-ut"),fidyah_dokumen:v("zk-d-dok")});
-    await admSegar();say("Tersimpan");admGo("zakat")}catch(e){admGalat(e)}})}}
 function admDonatur(b,t){
   t.textContent="Donatur tetap";
   var d=(ADM.data&&ADM.data.donaturTetap)||{},per=Array.isArray(d.peruntukan)?d.peruntukan.join("\n"):"",
@@ -4111,10 +4103,10 @@ var admRenderAsli=admRender;
 admRender=function(){
   /* pemegang peran kas otomatis memegang peran masjid; ini menjaga akses walau server belum diperbarui */
   if(Array.isArray(ADM.peran)&&ADM.peran.indexOf("kas")>=0&&ADM.peran.indexOf("masjid")<0)ADM.peran.push("masjid");
-  if(ADM.tok&&(ADM.view==="zakat"||ADM.view==="donatur"||ADM.view==="listrik"||ADM.view==="layanan")){
+  if(ADM.tok&&(ADM.view==="donatur"||ADM.view==="listrik"||ADM.view==="layanan")){
     var b=el("pb-login"),t=el("pt-login");
     if(!ADM.data||Date.now()-ADM.dt>60000){b.innerHTML=admAtas("menu","Panel pengurus")+KOSONG("Memuat data…");admIkat(b);admMuat().then(function(){admRender()}).catch(function(e){admGalat(e,true)});return}
-    ({zakat:admZakat,donatur:admDonatur,listrik:admListrik,layanan:admLayanan})[ADM.view](b,t);admIkat(b);return}
+    ({donatur:admDonatur,listrik:admListrik,layanan:admLayanan})[ADM.view](b,t);admIkat(b);return}
   admRenderAsli();
   if(mm()&&!ADM.tok){var h=document.querySelector("#pb-login .lgn h2"),p=document.querySelector("#pb-login .lgn p");if(h)h.textContent="Khusus pengurus";if(p)p.textContent="Masuk untuk mengelola data keuangan dan informasi masjid."}};
 var admLabelAsli=admLabel;

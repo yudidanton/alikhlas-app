@@ -20,7 +20,7 @@ function pasang(){
   var bentuk=el('<div id="b-bentuk" role="group" aria-label="Bentuk zakat"><button type="button" data-b="uang">Uang</button><button type="button" data-b="beras">Beras</button><button type="button" data-b="dua">Beras &amp; uang</button></div>');
   var jb=el('<div><label for="b-jb">Berapa jiwa bayar beras</label><input id="b-jb" inputmode="numeric" maxlength="4"></div>'),
       ubah=el('<button type="button" id="b-ubah">Ubah jumlah</button>'),
-      qz=el('<div>'+gambarQris("Untuk pembayaran zakat.")+'</div>');
+      qz=el('<div>'+gambarQris("Scan untuk membayar.")+'</div>');
   baris.before(bentuk,jb);
   baris.after(ubah,f.querySelector('label[for="f-metode"]'),metode,qz);
   bentuk.onclick=function(e){var b=e.target.dataset.b;if(!b||e.target.disabled)return;pilihan=b;manual=false;segar()};
@@ -47,6 +47,7 @@ function pasang(){
       else{$("b-cara").value=metode.value==="langsung"?"tunai":"qris";segar();infaq.focus()}};
   }
 
+  var saja=false;
   function isi(input,nilai,oto){
     input.readOnly=oto;
     if(oto){input.value=nilai>0?String(Math.round(nilai*100)/100):"";input.dataset.oto="1"}
@@ -54,10 +55,14 @@ function pasang(){
   }
   function segar(){
     var p=periode(),dana=$("f-dana").value,fitrah=dana==="fitrah",nonTunai=metode.value!=="langsung",jiwa=+$("f-jiwa").value||0;
+    var hanya=dana==="infaq";
     if(nonTunai||dana==="mal")pilihan="uang";
-    bentuk.hidden=dana==="mal";
+    bentuk.hidden=dana==="mal"||hanya;
+    $("f-untuk").parentNode.hidden=niat.hidden=hanya;
+    if(hanya)$("k-nama").hidden=true;
+    if(panel&&hanya!==saja){saja=hanya;panel.hidden=!hanya;tombol.hidden=hanya;cara.hidden=hanya;infaq.value="";tombol.textContent="Tambah infaq";tombol.setAttribute("aria-expanded","false")}
     bentuk.querySelectorAll("button").forEach(function(t){t.disabled=nonTunai&&t.dataset.b!=="uang";t.setAttribute("aria-pressed",String(t.dataset.b===pilihan))});
-    var pakaiUang=pilihan!=="beras",pakaiBeras=pilihan!=="uang",campur=pilihan==="dua";
+    var pakaiUang=!hanya&&pilihan!=="beras",pakaiBeras=!hanya&&pilihan!=="uang",campur=pilihan==="dua";
     /* otomatis hanya bila fitrah dan besaran periode sudah diisi */
     var bisa=fitrah&&(!pakaiUang||p.uang_per_jiwa>0)&&(!pakaiBeras||p.beras_per_jiwa>0),oto=bisa&&!manual;
     ubah.hidden=!bisa;ubah.textContent=manual?"Hitung otomatis":"Ubah jumlah";
@@ -67,18 +72,18 @@ function pasang(){
     if(pakaiUang)isi(uang,ju*p.uang_per_jiwa,oto);else uang.value="";
     if(pakaiBeras)isi(beras,jr*p.beras_per_jiwa,oto);else beras.value="";
     qz.hidden=!nonTunai;
-    if(panel)panel.querySelectorAll(".qris,p").forEach(function(n){n.hidden=$("b-cara").value!=="qris"});
+    if(panel)panel.querySelectorAll(".qris,p").forEach(function(n){n.hidden=hanya||$("b-cara").value!=="qris"});
   }
   f.addEventListener("input",segar);
   f.addEventListener("change",segar);
   f.addEventListener("reset",function(){setTimeout(function(){
-    if(panel){panel.hidden=true;tombol.textContent="Tambah infaq";tombol.setAttribute("aria-expanded","false")}
+    if(panel){saja=false;tombol.hidden=cara.hidden=false;panel.hidden=true;tombol.textContent="Tambah infaq";tombol.setAttribute("aria-expanded","false")}
     delete uang.dataset.oto;delete beras.dataset.oto;pilihan="uang";manual=false;segar()})});
   /* sebelum disimpan: segarkan besaran dan catat bila infaq lewat QRIS */
   f.querySelector("button.utama").addEventListener("click",function(){
     segar();
     var tanda="Infaq via QRIS/transfer",isi=ket.value.split(" | ").filter(function(s){return s&&s!==tanda});
-    if(infaq&&infaq.value&&$("b-cara").value==="qris")isi.unshift(tanda);
+    if(!saja&&infaq&&infaq.value&&$("b-cara").value==="qris")isi.unshift(tanda);
     ket.value=isi.join(" | ").slice(0,300)});
   segar();
 }

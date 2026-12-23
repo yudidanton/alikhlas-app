@@ -5,7 +5,7 @@
    - Cache disimpan per alamat tanpa parameter (?v=, ?dev=, ?buka=), jadi tidak menumpuk.
    - API (jadwal shalat, Apps Script) dan situs lain: tidak disentuh, aplikasi punya cache sendiri.
    Naikkan VERSI bila mengubah daftar INTI. */
-const VERSI = "v13";
+const VERSI = "v14";
 const NAMA = "uji-" + VERSI;
 const INTI = [
   "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", e => {
   const kunci = u.origin + u.pathname; /* tanpa query */
 
   e.respondWith(
-    fetch(r).then(res => {
+    fetch(r, { cache: "no-cache" }).then(res => /* selalu periksa versi terbaru ke server */ {
       if (res.ok) {
         const salin = res.clone();
         caches.open(NAMA).then(c => c.put(kunci, salin));

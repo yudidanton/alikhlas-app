@@ -3873,29 +3873,39 @@ function parseAngka(v){
     else if(titik===1){var p=t.split(".");if(p[1]&&p[1].length===3)t=p.join("")}}
   var n=parseFloat(t);
   return isNaN(n)?null:n}
-function parseKadar(v){var n=parseAngka(v);if(n==null)return null;if(/%/.test(String(v))||n>1)n=n/100;return n}
-/* nisab zakat mal lazim ditulis dalam berat emas (mis. "85 gram emas"), bukan Rupiah langsung;
-   bila teksnya menyebut satuan berat, jangan dianggap sebagai angka Rupiah agar kalkulator tidak salah hitung. */
-function bukanRp(v){return typeof v==="string"&&/gram|emas|\bgr\b|\bkg\b/i.test(v)}
+function parseKadar(v){var n=parseAngka(v);if(n==null)return null;if(/%/.test(String(v))||n>=1)n=n/100;return n}
+/* nisab zakat mal lazim ditulis dalam berat emas (mis. "85 gram emas"), bukan Rupiah langsung; singkatan seperti "85 juta"
+   juga ditolak karena akan terbaca sebagai Rp85. Dalam keadaan itu kalkulator menjelaskan alasannya, tidak menebak. */
+function bukanRp(v){return typeof v==="string"&&/gram|emas|\bgr\b|\bkg\b|juta|\bjt\b|ribu|\brb\b|miliar|milyar/i.test(v)}
+/* satuan beras mengikuti tulisan pengurus; tanpa satuan yang jelas tidak dihitung (kg dan liter tidak boleh disamakan). */
+function satuanBeras(v){var t=String(v==null?"":v).toLowerCase(),kg=/\d\s*(kg|kilo)|\bkilogram\b|\bkg\b/.test(t),lt=/\d\s*(l\b|lt|ltr|liter)|\bliter\b/.test(t);return kg===lt?null:kg?"kg":"liter"}
+/* isian jamaah: bilangan bulat (jiwa, hari) atau Rupiah (boleh titik ribuan dan ",00"). Minus, pecahan, dan huruf ditolak, tidak dibuang diam-diam. */
+function bacaBulat(v){var t=String(v).trim();return /^\d{1,4}$/.test(t)?+t:null}
+function bacaRupiah(v){var t=String(v).trim().replace(/^rp\.?\s*/i,"").replace(/,(00|-)$/,"");if(!/^(\d{1,3}(\.\d{3})+|\d{1,15})$/.test(t))return null;return +t.replace(/\./g,"")}
 function zkKalk(d){
   if(zkTab==="fitrah"){
-    var beras=parseAngka(d.beras),uang=parseAngka(d.uang);
-    if(beras==null&&uang==null)return null;
-    return {lb:"Jumlah jiwa",ph:"Mis. 4",hit:function(n){
-      var rows=[];if(beras!=null)rows.push(["Total beras",(n*beras).toLocaleString("id-ID")+" kg"]);
+    var beras=parseAngka(d.beras),uang=parseAngka(d.uang),sat=satuanBeras(d.beras);
+    if(!(beras>0))beras=null;if(!(uang>0))uang=null;
+    var ket=beras!=null&&!sat?"Jumlah beras belum bisa dihitung karena pengurus belum menuliskan satuannya (kg atau liter).":"";
+    if(!sat)beras=null;
+    if(beras==null&&uang==null)return {tak:ket||"Besaran zakat fitrah belum diisi pengurus."};
+    return {lb:"Jumlah jiwa",ph:"Mis. 4",baca:bacaBulat,salah:"Isi jumlah jiwa dengan angka bulat, mis. 4.",ket:ket,hit:function(n){
+      var rows=[];if(beras!=null)rows.push(["Total beras",(n*beras).toLocaleString("id-ID")+" "+sat]);
       if(uang!=null)rows.push(["Total uang",rp(n*uang)]);
       return {rows:rows,nominal:uang!=null?n*uang:null}}}}
   if(zkTab==="mal"){
     var nisab=parseAngka(d.nisab),kadar=parseKadar(d.kadar);
-    if(nisab==null||kadar==null||bukanRp(d.nisab))return null;
-    return {lb:"Total harta saat ini (Rp)",ph:"Rp 0",hit:function(n){
+    if(!(nisab>0)||bukanRp(d.nisab))return {tak:"Belum dapat dihitung: nilai nisab dalam Rupiah belum diisi pengurus."};
+    if(!(kadar>0&&kadar<=0.2))return {tak:"Belum dapat dihitung: kadar zakat belum diisi dengan benar oleh pengurus."};
+    return {lb:"Total harta saat ini (Rp)",ph:"Rp 0",uang:true,baca:bacaRupiah,salah:"Isi nominal dengan angka saja, mis. 100.000.000.",hit:function(n){
       if(n<nisab)return {rows:[["Status","Belum wajib zakat (di bawah nisab "+rp(nisab)+")"]],nominal:null};
       var z=Math.round(n*kadar);
-      return {rows:[["Status","Wajib zakat"],["Zakat yang wajib ditunaikan",rp(z)]],nominal:z}}}}
+      return {rows:[["Status","Mencapai nisab, haul belum diperiksa"],["Perkiraan zakat bila haul terpenuhi",rp(z)]],nominal:z,
+        catatan:"Zakat mal ini wajib bila harta juga sudah dimiliki selama satu haul (satu tahun hijriah). Kalkulator belum memeriksa syarat tersebut."}}}}
   if(zkTab==="fidyah"){
     var perHari=parseAngka(d.perHari);
-    if(perHari==null)return null;
-    return {lb:"Jumlah hari tidak puasa",ph:"Mis. 3",hit:function(n){var z=n*perHari;return {rows:[["Total fidyah",rp(z)]],nominal:z}}}}
+    if(!(perHari>0))return {tak:"Besaran fidyah per hari belum diisi pengurus."};
+    return {lb:"Jumlah hari tidak puasa",ph:"Mis. 3",baca:bacaBulat,salah:"Isi jumlah hari dengan angka bulat, mis. 3.",hit:function(n){var z=n*perHari;return {rows:[["Total fidyah",rp(z)]],nominal:z}}}}
   return null}
 /* --- Zakat: fitrah, mal, fidyah. Data dari DATA.zakat (diisi pengurus lewat Sheet) --- */
 function zakatM(){
@@ -3914,11 +3924,12 @@ function zakatM(){
   var tk=fmt(zkTab==="fitrah"?d.uangTerkumpul:d.terkumpul);
   if(tk)tiles.push(tile("Zakat terkumpul",esc(tk),zkTab==="fitrah"&&d.berasTerkumpul?esc(d.berasTerkumpul)+" beras":""));
   var dok=dokHtml(d.dokumen,"Catatan transfer dan tunai (PDF)");
-  var kalk=zkKalk(d),
-   kalkHtml=kalk?('<div class="pc" id="zk-kalk"><h3>Hitung perkiraan '+nama.toLowerCase()+' saya</h3>'+
-    '<label class="lb" for="zk-in">'+kalk.lb+'</label><input class="fld" id="zk-in" inputmode="numeric" maxlength="12" placeholder="'+kalk.ph+'">'+
-    '<div id="zk-hasil"></div>'+
-    '<p class="note2">Perkiraan ini dihitung langsung di perangkat Anda dan tidak dikirim ke mana pun.</p></div>'):"";
+  var kalk=zkKalk(d),judul='<h3>Hitung perkiraan '+nama.toLowerCase()+' saya</h3>',
+   kalkHtml=!kalk?"":kalk.tak?('<div class="pc" id="zk-kalk">'+judul+'<p class="note2">'+kalk.tak+'</p></div>'):('<div class="pc" id="zk-kalk">'+judul+
+    '<label class="lb" for="zk-in">'+kalk.lb+'</label><input class="fld" id="zk-in" inputmode="numeric" maxlength="'+(kalk.uang?20:4)+'" placeholder="'+kalk.ph+'">'+
+    '<div id="zk-hasil" aria-live="polite"></div>'+
+    (kalk.ket?'<p class="note2">'+kalk.ket+'</p>':'')+
+    '<p class="note2">Perkiraan ini dihitung langsung di perangkat Anda dan tidak dikirim ke mana pun.</p></div>');
   b.innerHTML=hd+sub+'<div class="pc"><p>'+intro+'</p>'+rows.map(function(r){return '<div class="bs-wl"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join("")+'</div>'+
    kalkHtml+
    (tiles.length?'<div class="mm-tiles">'+tiles.join("")+'</div>':'')+
@@ -3929,12 +3940,12 @@ function zakatM(){
    '<p class="note2">Aplikasi hanya menampilkan total, tanpa daftar nama pemberi zakat maupun penerima.</p>';
   ikatZk(b);
   var zkNom=null,zkRingkas=null;
-  if(kalk){var inEl=el("zk-in"),hasilEl=el("zk-hasil");
+  if(kalk&&!kalk.tak){var inEl=el("zk-in"),hasilEl=el("zk-hasil");
     inEl.addEventListener("input",function(){
-      var n=+(inEl.value.replace(/\D/g,"")||0);
-      if(!n){hasilEl.innerHTML="";zkNom=null;zkRingkas=null;return}
+      var n=kalk.baca(inEl.value);
+      if(!n){zkNom=null;zkRingkas=null;hasilEl.innerHTML=inEl.value.trim()&&n===null?'<p class="note2">'+kalk.salah+'</p>':"";return}
       var r=kalk.hit(n);
-      hasilEl.innerHTML='<div class="mm-tiles">'+r.rows.map(function(x){return '<div class="mm-tile"><div class="mm-tl">'+x[0]+'</div><div class="mm-tv">'+x[1]+'</div></div>'}).join("")+'</div>';
+      hasilEl.innerHTML='<div class="mm-tiles">'+r.rows.map(function(x){return '<div class="mm-tile"><div class="mm-tl">'+x[0]+'</div><div class="mm-tv">'+x[1]+'</div></div>'}).join("")+'</div>'+(r.catatan?'<p class="note2">'+r.catatan+'</p>':'');
       zkNom=r.nominal;zkRingkas=r.rows.map(function(x){return x[0]+" "+x[1]}).join(", ")})}
   el("mmLangsung").onclick=function(){dnWa("Assalamu'alaikum, saya ingin menyerahkan "+nama.toLowerCase()+" secara langsung"+(zkRingkas?" (perkiraan saya: "+zkRingkas+")":"")+". Mohon info waktu dan tempat penyerahannya. Jazakumullahu khairan.")};
   el("mmKf").onclick=function(){kfBuka(nama,zkNom)};

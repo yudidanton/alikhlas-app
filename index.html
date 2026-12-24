@@ -673,7 +673,7 @@ button.sk-b:active{background:var(--chip)}
 
 /* halaman tahlil dan yasin */
 #pg-tahlil{--ar:1.875rem}
-.tl-seg{grid-template-columns:repeat(2,1fr)}.tl-seg4{grid-template-columns:repeat(4,1fr)}.tl-seg4 button{min-height:52px;font-weight:800}
+.tl-seg4{grid-template-columns:repeat(4,1fr)}.tl-seg4 button{min-height:52px;font-weight:800}
 .tl-aa{font-size:calc(1.125rem*var(--fc));font-weight:800;letter-spacing:-.02em}
 .tl-hd{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-bottom:4px}.tl-hd h3{margin:0}
 .tl-chip{font-size:calc(.875rem*var(--fs));font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
@@ -832,7 +832,7 @@ details.ar-fold .ar-how{margin:2px 0 0}
 .dn-ring-bg{fill:none;stroke:var(--line);stroke-width:12}.dn-ring-fg{fill:none;stroke:var(--green);stroke-width:12;stroke-linecap:round}
 .dn-ring text{fill:var(--ink);font-weight:700;font-size:26px;text-anchor:middle;dominant-baseline:central;font-family:inherit}
 .dn-ring-t{display:flex;flex-direction:column;gap:3px;min-width:0}.dn-ring-t b{font-size:calc(1.1875rem*var(--fs));overflow-wrap:anywhere}.dn-ring-t span{color:var(--muted);font-size:calc(.875rem*var(--fs))}
-.tl-seg3{grid-template-columns:repeat(3,1fr)}.dn-sub{margin:16px 0 6px;font-weight:800;font-size:calc(.9375rem*var(--fs))}
+.dn-sub{margin:16px 0 6px;font-weight:800;font-size:calc(.9375rem*var(--fs))}
 #dnKartu{margin:16px 0}#dnKartu[hidden]{display:none}
 .dn-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}.dn-bar i{display:block;height:100%;background:var(--green);border-radius:99px}
 .dn-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:calc(.875rem*var(--fs));color:var(--muted)}.dn-r b{color:var(--ink);font-size:calc(1.0625rem*var(--fs))}
@@ -906,7 +906,7 @@ html:not(.mm) #qbKartu{display:none}
 .mm-bt{margin:10px 0 0;font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}.mm-bt b{color:var(--ink)}
 .mm-sub{display:flex;border-bottom:1px solid var(--line)}
 .mm-sub button{flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:calc(16px*var(--fc));cursor:pointer}
-.mm-sub button[aria-selected="true"]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
+.mm-sub button[aria-pressed="true"]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
 .mm-tiles{display:flex;gap:10px}
 .mm-tile{flex:1;box-sizing:border-box;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .mm-tl{font-size:calc(14px*var(--fc));line-height:1.4;color:var(--muted)}
@@ -941,8 +941,6 @@ html:not(.mm) #lyKartu{display:none}
 #lyKartu[hidden]{display:none}
 </style>
 <style id="infaq-css">
-.mm-chips3{gap:8px}
-.mm-chips3 button{padding:0 6px;line-height:1.2;white-space:normal}
 .mm-ul{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:calc(16px*var(--fc))}
 </style>
 <style id="listrik-css">
@@ -1663,7 +1661,7 @@ function renderProfil(){const M=MAJELIS,mj=M.masjid,q=encodeURIComponent(mj.lat&
   guruCard()+
   bx("Susunan pengurus",(ada=>M.pengurus.map(x=>ada?`<div class="row2 pg">${avFoto(x.f,I(IC.user),"sm")}<div><small>${esc(x.j)}</small><b>${esc(x.n)}</b></div></div>`:`<div class="row2"><small>${esc(x.j)}</small><b>${esc(x.n)}</b></div>`).join(""))(M.pengurus.some(x=>x.f)))+
   bx("Lokasi",`<div style="display:flex;gap:12px;align-items:center"><div style="flex:1;min-width:0"><b>${esc(mj.nama)}</b><p style="margin:4px 0 0">${esc(mj.alamat)}</p></div><a class="btn2 pri" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" aria-label="Buka lokasi ${esc(mj.nama)} di Google Maps" style="flex:none;width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;justify-content:center">${I(IC.pin)}</a></div>`);
- $("pb-profil").innerHTML=`<div class="seg tl-seg" role="group" aria-label="Pilih bagian" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">${tabs.map(t=>`<button type="button" data-tab="${t[0]}" aria-pressed="${MJ_TAB===t[0]}">${t[1]}</button>`).join("")}</div>`+isi;
+ $("pb-profil").innerHTML=`<div class="mm-sub" role="group" aria-label="Pilih bagian" style="margin-bottom:14px">${tabs.map(t=>`<button type="button" data-tab="${t[0]}" aria-pressed="${MJ_TAB===t[0]}">${t[1]}</button>`).join("")}</div>`+isi;
  $("pb-profil").querySelectorAll("[data-tab]").forEach(t=>t.onclick=()=>{MJ_TAB=t.dataset.tab;renderProfil();$("pg-profil").scrollTop=0;const n=$("pb-profil").querySelector('[data-tab="'+MJ_TAB+'"]');if(n)n.focus({preventScroll:true})})}
 function renderLokasi(){const l=lokPekan(),M=MAJELIS.masjid,q=encodeURIComponent(l.pt?l.pt.lat+","+l.pt.lng:l.alamat);$("sheet").innerHTML=
  `<div class="grab"></div><h3 id="st-lok">${fase(todayJ())?"Lokasi pengajian":"Lokasi pekan ini"}<button class="iconbtn" data-close-sheet aria-label="Tutup">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button></h3><span class="bdg">${esc(l.label)}</span>`+
@@ -3071,7 +3069,7 @@ function tlTerap(){
 function tlSimpan(){K("tahlilPref",JSON.stringify(tlP))}
 function tlRender(){
  const b=$("pb-tahlil");
- b.innerHTML=`<div class="seg tl-seg" role="group" aria-label="Pilih bacaan">${[["tahlil","Tahlil"],["yasin","Yasin"]].map(x=>`<button type="button" data-t="${x[0]}" aria-pressed="${x[0]===tlTab}">${x[1]}</button>`).join("")}</div>
+ b.innerHTML=`<div class="mm-sub" role="group" aria-label="Pilih bacaan">${[["tahlil","Tahlil"],["yasin","Yasin"]].map(x=>`<button type="button" data-t="${x[0]}" aria-pressed="${x[0]===tlTab}">${x[1]}</button>`).join("")}</div>
  <div class="pc iq-warn">${I('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>')}<p>Naskah ini masih draf dan belum diperiksa pengurus atau ustadz.${tlTab==="yasin"?" Terjemahan ayat 13–83 mengikuti Kemenag RI. Tulisan Latin ayat 13–83 disusun sendiri dan belum diperiksa.":""}</p></div>`
  +TL_DATA[tlTab].map(s=>`<div class="pc"><div class="tl-hd"><h3>${esc(s.j)}</h3><span class="tl-chip">Menunggu pemeriksaan</span></div>${s.it.map(x=>`<div class="tl-it">${x[3]?`<span class="tl-no">${esc(x[3])}</span>`:""}<p class="tl-ar" lang="ar" dir="rtl">${x[0]}</p><p class="tl-lt">${esc(x[1])}</p><p class="tl-id">${esc(x[2])}</p></div>`).join("")}</div>`).join("")
  +`<p class="note2">Ukuran huruf, terjemah, tulisan Latin, layar menyala, dan gulir otomatis diatur lewat tombol Aa di atas.</p>`;
@@ -3203,7 +3201,7 @@ function arRiwayatIsi(r){
 function arJadwalRender(){
  const c=$("ar-jadwal");if(!c)return;
  const f=fase(todayJ()),cur=giliranBerikut(),up=arJadwal().filter(x=>f||x.tgl!==cur.tgl).slice(0,AR_AHEAD);
- c.innerHTML=`<h3>Jadwal giliran</h3><div class="seg tl-seg" role="group" aria-label="Pilih daftar">${[["berikut","Berikutnya"],["riwayat","Riwayat"]].map(x=>`<button type="button" data-tab="${x[0]}" aria-pressed="${AR_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div style="margin-top:12px">${AR_TAB==="berikut"?arBerikutIsi(up):arRiwayatIsi(arRiwayat())}</div>`;
+ c.innerHTML=`<h3>Jadwal giliran</h3><div class="mm-sub" role="group" aria-label="Pilih daftar">${[["berikut","Berikutnya"],["riwayat","Riwayat"]].map(x=>`<button type="button" data-tab="${x[0]}" aria-pressed="${AR_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div style="margin-top:12px">${AR_TAB==="berikut"?arBerikutIsi(up):arRiwayatIsi(arRiwayat())}</div>`;
  c.querySelectorAll("[data-tab]").forEach(t=>t.onclick=()=>{AR_TAB=t.dataset.tab;arJadwalRender();const n=c.querySelector('[data-tab="'+AR_TAB+'"]');if(n)n.focus({preventScroll:true})})}
 /* ketentuan arisan (kunci data tetap "aturan"): ditulis pengurus; sumber utama DATA.aturan dari Sheet ({tgl, butir:[...]} atau daftar teks), cadangan MAJELIS.aturan. Tidak tampil bila belum diisi. */
 function arAturanHtml(){
@@ -3437,7 +3435,7 @@ function kasRender(){
  const all=[KAS.rutin].concat(KAS.khusus),m=all.reduce((a,x)=>a+x.masuk,0),k=all.reduce((a,x)=>a+x.keluar,0),b=$("pb-kas"),nb=KAS.khusus.filter(x=>x.status==="Berjalan").length;
  b.innerHTML=
   `<div class="kas-hero"><small>Saldo seluruh kas</small><div class="kas-big">${rp(m-k)}</div><div class="kas-per">${KAS.per?"Data per "+tglPnjg(KAS.per):"Data terbaru"}</div><div class="kas-rows"><div class="bs-wl"><span>Total pemasukan</span><b>${rp(m)}</b></div><div class="bs-wl"><span>Total pengeluaran</span><b>${rp(k)}</b></div></div></div>`+
-  `<div class="seg tl-seg" role="group" aria-label="Pilih kelompok kas">${[["rutin","Kas rutin"],["giat","Kegiatan"+(nb?" ("+nb+")":"")]].map(x=>`<button type="button" data-kt="${x[0]}" aria-pressed="${KAS_TAB===x[0]}">${x[1]}</button>`).join("")}</div>`+
+  `<div class="mm-sub" role="group" aria-label="Pilih kelompok kas">${[["rutin","Kas rutin"],["giat","Kegiatan"+(nb?" ("+nb+")":"")]].map(x=>`<button type="button" data-kt="${x[0]}" aria-pressed="${KAS_TAB===x[0]}">${x[1]}</button>`).join("")}</div>`+
   `<div id="kas-isi" style="display:grid;gap:16px;min-width:0">${KAS_TAB==="giat"?kasGiatHtml():kasRutinHtml()}</div>`+
   `<p class="note2">Laporan di halaman ini bersifat global. Rincian pemasukan dan pengeluaran tersedia dalam dokumen pada setiap laporan.</p>`;
  b.querySelectorAll("[data-rek]").forEach(x=>x.onclick=()=>infqSalin(x.dataset.rek.replace(/\s/g,""),"Nomor rekening disalin"));
@@ -3532,7 +3530,7 @@ function dnHalaman(){
   admJalan($("dn-kirim"),"Mengirim…",async()=>{try{await api("ajukanDonasi",{nama:n,nominal:j,cara:$("dn-c").value,samar:$("dn-s").checked?"ya":""});$("dn-n").value="";$("dn-j").value="";$("dn-s").checked=false;say("Terima kasih. Donasi tampil setelah dikonfirmasi pengurus.")}catch(e){say((e&&e.pesan)||"Gagal mengirim")}})}}
 function iqRender(){iqPakai();
  const b=$("pb-infaq");
- b.innerHTML=`<div class="seg tl-seg${dnAktif()?" tl-seg3":""}" role="group" aria-label="Pilih halaman">${[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban",dnAktif()?"Qurban":"Qurban kolektif"]]).map(x=>`<button type="button" data-iqt="${x[0]}" aria-pressed="${IQ_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>`;
+ b.innerHTML=`<div class="mm-sub" role="group" aria-label="Pilih halaman">${[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban",dnAktif()?"Qurban":"Qurban kolektif"]]).map(x=>`<button type="button" data-iqt="${x[0]}" aria-pressed="${IQ_TAB===x[0]}">${x[1]}</button>`).join("")}</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>`;
  (IQ_TAB==="qurban"?iqQurban:IQ_TAB==="donasi"&&dnAktif()?dnHalaman:iqInfaq)();
  b.querySelectorAll("[data-iqt]").forEach(x=>x.onclick=()=>{IQ_TAB=x.dataset.iqt;iqRender();const n=b.querySelector('[data-iqt="'+IQ_TAB+'"]');if(n)n.focus({preventScroll:true});$("pg-infaq").scrollTop=0});
  bind(b)}
@@ -3787,7 +3785,7 @@ var DT_DEF={tujuan:"Program untuk mengajak jamaah dan masyarakat menjadi donatur
  kebutuhan:"Dana donatur tetap membantu masjid memenuhi kebutuhan operasional yang berjalan setiap bulan.",
  peruntukan:["Listrik","Air","Kebersihan","Pemeliharaan fasilitas","Pelayanan","Kebutuhan operasional lainnya"],
  catatan:"Nominal kontribusi disesuaikan dengan kemampuan donatur."};
-function bagianChips(){return '<div class="mm-chips mm-chips3" role="group" aria-label="Bagian infaq">'+[["umum","Umum"],["donatur","Donatur tetap"],["listrik","Listrik"]].map(function(x){return '<button type="button" data-bag="'+x[0]+'" aria-pressed="'+(iqBag===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function bagianChips(){return '<div class="mm-sub" role="group" aria-label="Bagian infaq">'+[["umum","Umum"],["donatur","Donatur tetap"],["listrik","Listrik"]].map(function(x){return '<button type="button" data-bag="'+x[0]+'" aria-pressed="'+(iqBag===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
 function ikatBagian(b){
   b.querySelectorAll("[data-bag]").forEach(function(x){x.onclick=function(){iqBag=x.dataset.bag;iqInfaqM();var n=b.querySelector('[data-bag="'+iqBag+'"]');if(n)n.focus({preventScroll:true});el("pg-infaq").scrollTop=0}});
   b.querySelectorAll("[data-bag-go]").forEach(function(x){x.onclick=function(){iqBag=x.dataset.bagGo;iqInfaqM();el("pg-infaq").scrollTop=0}})}
@@ -3983,7 +3981,7 @@ function zakatM(){
   if(!DATA){b.innerHTML=hd+KOSONG("Data zakat belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
   var z=DATA.zakat;if(!z){b.innerHTML=hd+KOSONG("Informasi zakat belum diisi pengurus.");return}
   var T=[["fitrah","Fitrah"],["mal","Mal"],["penghasilan","Penghasilan"],["fidyah","Fidyah"]],d=z[zkTab],nama={fitrah:"Zakat fitrah",mal:"Zakat mal",fidyah:"Fidyah",penghasilan:"Zakat penghasilan"}[zkTab],
-   sub='<div class="mm-sub" role="group" aria-label="Jenis zakat">'+T.map(function(x){return '<button type="button" data-zk="'+x[0]+'" aria-selected="'+(zkTab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+   sub='<div class="mm-sub" role="group" aria-label="Jenis zakat">'+T.map(function(x){return '<button type="button" data-zk="'+x[0]+'" aria-pressed="'+(zkTab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(!d){b.innerHTML=hd+sub+KOSONG("Informasi "+nama.toLowerCase()+" belum diisi pengurus.");ikatZk(b);return}
   var intro={fitrah:"Zakat fitrah ditunaikan sebelum salat Idul Fitri. Besarannya untuk setiap jiwa:",mal:"Zakat mal ditunaikan bila harta telah mencapai nisab dan haulnya.",fidyah:"Fidyah diberikan bagi yang tidak mampu berpuasa. Besarannya per hari:",penghasilan:"Zakat penghasilan ditunaikan dari penghasilan yang mencapai nisab."}[zkTab],
    rows={fitrah:[["Beras",fmt(d.beras)],["Uang",fmt(d.uang," per jiwa")],["Batas waktu",d.batas?tglPnjg(d.batas):""]],mal:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],fidyah:[["Per hari",fmt(d.perHari)]],penghasilan:[["Nisab per bulan, 24 karat",fmt(d.nisab)],["Nisab per bulan, 14 karat",fmt(d.nisab14)],["Kadar",fmt(d.kadar)]]}[zkTab].filter(function(r){return r[1]}),
@@ -3994,7 +3992,7 @@ function zakatM(){
   var tk=fmt(zkTab==="fitrah"?d.uangTerkumpul:d.terkumpul);
   if(tk)tiles.push(tile("Zakat terkumpul",esc(tk),zkTab==="fitrah"&&d.berasTerkumpul?esc(d.berasTerkumpul)+" beras":""));
   var dok=dokHtml(d.dokumen,"Catatan transfer dan tunai (PDF)");
-  var pilihK=zkTab!=="penghasilan"?"":'<div class="mm-sub" role="group" aria-label="Acuan nisab">'+[["24","24 karat"],["14","14 karat (BAZNAS)"]].map(function(k){return '<button type="button" data-karat="'+k[0]+'" aria-selected="'+(zkKarat===k[0])+'">'+k[1]+'</button>'}).join("")+'</div>';
+  var pilihK=zkTab!=="penghasilan"?"":'<div class="mm-sub" role="group" aria-label="Acuan nisab">'+[["24","24 karat"],["14","14 karat (BAZNAS)"]].map(function(k){return '<button type="button" data-karat="'+k[0]+'" aria-pressed="'+(zkKarat===k[0])+'">'+k[1]+'</button>'}).join("")+'</div>';
   var jelas=zkTab!=="penghasilan"?"":'<div class="pc"><h3>Mengapa ada dua acuan?</h3><p>Nisab zakat penghasilan senilai 85 gram emas. Fatwa MUI No. 3 Tahun 2003 tidak menyebut kadar karatnya.</p><ul class="kb-tips"><li><b>24 karat (emas murni):</b> acuan yang lazim dipakai sebelumnya. Nisabnya lebih tinggi.</li><li><b>14 karat (kadar emas 58,33% sampai 62,49%):</b> ditetapkan BAZNAS untuk tahun 2026 (SK Ketua No. 15 Tahun 2026). Nisabnya lebih rendah, sehingga lebih banyak penghasilan yang wajib dizakati.</li></ul><p class="note2" style="text-align:left">Komisi Fatwa MUI pada Maret 2026 menyatakan masih mengkaji soal karat ini. Silakan ikuti pendapat yang Anda yakini atau tanyakan kepada ustaz.</p></div>';
   var kalk=zkKalk(d),judul='<h3>Hitung perkiraan '+nama.toLowerCase()+' saya</h3>'+pilihK,
    kalkHtml=!kalk?"":kalk.tak?('<div class="pc" id="zk-kalk">'+judul+'<p class="note2">'+kalk.tak+'</p></div>'):('<div class="pc" id="zk-kalk">'+judul+
@@ -4101,7 +4099,7 @@ var LS_AS={baru:"Baru, belum diperiksa",diterima:"Donasi diterima",menunggu:"Men
 function admListrik(b,t){
   t.textContent="Donasi listrik";
   var d=(ADM.data&&ADM.data.listrik)||{},mt=d.meter||{},dl=Array.isArray(d.daftar)?d.daftar:[],NM={umum:"Listrik Umum",ac:"Listrik AC"},
-   sub='<div class="mm-sub" role="group" aria-label="Bagian">'+[["catatan","Catatan"],["meter","Meter"]].map(function(x){return '<button type="button" data-lst="'+x[0]+'" aria-selected="'+(lsAdm.tab===x[0]&&!lsAdm.form)+'">'+x[1]+'</button>'}).join("")+'</div>',
+   sub='<div class="mm-sub" role="group" aria-label="Bagian">'+[["catatan","Catatan"],["meter","Meter"]].map(function(x){return '<button type="button" data-lst="'+x[0]+'" aria-pressed="'+(lsAdm.tab===x[0]&&!lsAdm.form)+'">'+x[1]+'</button>'}).join("")+'</div>',
    fl=function(id,lab,val,o){o=o||{};return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><input class="fld" id="'+id+'" '+(o.t||"")+' maxlength="'+(o.m||80)+'" value="'+esc(val==null?"":val)+'">'},
    ikatTab=function(){b.querySelectorAll("[data-lst]").forEach(function(x){x.onclick=function(){lsAdm.tab=x.dataset.lst;lsAdm.form=null;admListrik(b,t)}})};
   if(lsAdm.form){lsAdmForm(b,t,d);return}

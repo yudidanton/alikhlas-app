@@ -94,7 +94,7 @@ function formCatat(b,jenis){
 
 /* ---------- riwayat dan koreksi ---------- */
 function riwayat(b){muat(b,"zkRiwayat",{jenis:Z.jenis},function(j){Z.daftar=j.daftar;
-  var h='<div class="mm-sub" role="group" aria-label="Jenis transaksi">'+Object.keys(JENIS).map(function(k){return '<button type="button" data-zj="'+k+'" aria-selected="'+(Z.jenis===k)+'">'+(k==="sesuai"?"Penyesuaian":JENIS[k])+'</button>'}).join("")+'</div>';
+  var h='<div class="mm-sub" role="group" aria-label="Jenis transaksi">'+Object.keys(JENIS).map(function(k){return '<button type="button" data-zj="'+k+'" aria-pressed="'+(Z.jenis===k)+'">'+(k==="sesuai"?"Penyesuaian":JENIS[k])+'</button>'}).join("")+'</div>';
   h+=j.daftar.length?j.daftar.map(function(r,i){var isi=[];
     if(Number(r.uang))isi.push(uang(r.uang));if(Number(r.beras))isi.push(angka(r.beras)+" "+x(satuan())+" beras");if(r.barang)isi.push(x(r.barang));if(Number(r.infaq))isi.push("infaq "+uang(r.infaq));
     var ket=[DANA[r.dana]||x(r.dana),x(r.tanggal)];

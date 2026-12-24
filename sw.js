@@ -5,7 +5,8 @@
    - Cache disimpan per alamat tanpa parameter (?v=, ?dev=, ?buka=), jadi tidak menumpuk.
    - API (jadwal shalat, Apps Script) dan situs lain: tidak disentuh, aplikasi punya cache sendiri.
    Naikkan VERSI bila mengubah daftar INTI. */
-const VERSI = "v15";
+const VERSI = "v20";
+const GAMBAR = ["infaq", "zakat", "qurban", "layanan", "donasi", "donatur"].map(n => "kepala-" + n + ".webp");
 const NAMA = "uji-" + VERSI;
 const INTI = [
   "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
@@ -15,7 +16,7 @@ const INTI = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(NAMA).then(c => c.addAll(INTI)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(NAMA).then(c => c.addAll(INTI).then(() => Promise.all(GAMBAR.map(g => c.add(g).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {

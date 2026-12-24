@@ -5,7 +5,7 @@
    - Cache disimpan per alamat tanpa parameter (?v=, ?dev=, ?buka=), jadi tidak menumpuk.
    - API (jadwal shalat, Apps Script) dan situs lain: tidak disentuh, aplikasi punya cache sendiri.
    Naikkan VERSI bila mengubah daftar INTI. */
-const VERSI = "v20";
+const VERSI = "v21";
 const GAMBAR = ["infaq", "zakat", "qurban", "layanan", "donasi", "donatur"].map(n => "kepala-" + n + ".webp");
 const NAMA = "uji-" + VERSI;
 const INTI = [

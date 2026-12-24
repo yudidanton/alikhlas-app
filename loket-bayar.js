@@ -11,6 +11,18 @@ function el(html){var t=document.createElement("template");t.innerHTML=html;retu
 function pilih(id,label,opsi){return el('<div><label for="'+id+'">'+label+'</label><select id="'+id+'">'+opsi.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></div>')}
 function gambarQris(teks){return '<img class="qris" src="'+QRIS+'" alt="QRIS masjid"><p class="kecil">'+teks+' Pastikan dana sudah masuk sebelum menyimpan.</p>'}
 
+/* zakat penghasilan: nisab dan kadar dari isian pengurus (data publik), disimpan agar tetap jalan tanpa internet */
+function acuan(){try{return JSON.parse(localStorage.getItem("loket_nisab"))||{}}catch(e){return {}}}
+function ambilAcuan(){
+  var api=(window.APP_CONFIG||{}).api;if(!api)return;
+  fetch(api).then(function(r){return r.json()}).then(function(j){
+    if(!j||j.ok!==true)return;
+    try{localStorage.setItem("loket_nisab",JSON.stringify((j.zakat&&j.zakat.penghasilan)||{}))}catch(e){}
+    var f=$("f-form");if(f)f.dispatchEvent(new Event("input"))}).catch(function(){})}
+function nisabRp(v){var t=String(v==null?"":v).trim().replace(/^rp\.?\s*/i,"").replace(/,(00|-)$/,"");return /^(\d{1,3}(\.\d{3})+|\d+)$/.test(t)?+t.replace(/\./g,""):0}
+function kadarDes(v){var n=parseFloat(String(v||"").replace(",","."));if(n>=1||/%/.test(String(v)))n=n/100;return n>0&&n<=0.2?n:0}
+function rupiah(n){return "Rp"+Number(n).toLocaleString("id-ID")}
+
 function pasang(){
   var f=$("f-form");if(!f||f.dataset.bayar)return;f.dataset.bayar="1";
   var uang=$("f-uang"),beras=$("f-beras"),metode=$("f-metode"),baris=uang.closest(".dwi");
@@ -22,6 +34,16 @@ function pasang(){
       ubah=el('<button type="button" id="b-ubah">Ubah jumlah</button>'),
       qz=el('<div>'+gambarQris("Scan untuk membayar.")+'</div>');
   baris.before(bentuk,jb);
+  var ph=el('<div id="p-hasilan" hidden><label for="b-gaji">Penghasilan per bulan (Rp, tidak disimpan)</label><input id="b-gaji" inputmode="numeric" maxlength="15"><label for="b-karat">Acuan nisab (pilihan muzaki)</label><select id="b-karat"><option value="24" selected>Emas 24 karat</option><option value="14">Emas 14 karat (BAZNAS)</option></select><p id="b-status" role="status"></p><details><summary>Penjelasan dua acuan nisab</summary><p class="kecil">Nisab zakat penghasilan senilai 85 gram emas. Fatwa MUI No. 3 Tahun 2003 tidak menyebut kadar karatnya.</p><p class="kecil"><b>24 karat (emas murni):</b> acuan yang lazim dipakai sebelumnya, nisabnya lebih tinggi.</p><p class="kecil"><b>14 karat (58,33% sampai 62,49%):</b> ditetapkan BAZNAS untuk 2026 (SK Ketua No. 15 Tahun 2026), nisabnya lebih rendah.</p><p class="kecil">Komisi Fatwa MUI pada Maret 2026 menyatakan masih mengkaji. Muzaki dipersilakan mengikuti pendapat yang diyakininya.</p></details></div>');
+  baris.before(ph);
+  function hitung(){
+    var a=acuan(),k=$("b-karat").value,n=nisabRp(k==="14"?a.nisab14:a.nisab),kd=kadarDes(a.kadar),g=nisabRp($("b-gaji").value),n14=nisabRp(a.nisab14),t,z=0;
+    if(!n||!kd)t="Nisab "+k+" karat atau kadar belum tersedia. Isi nominal zakat secara manual.";
+    else if(!$("b-gaji").value.trim())t="Nisab "+rupiah(n)+" per bulan, kadar "+a.kadar+".";
+    else if(!g)t="Isi penghasilan dengan angka saja, mis. 10.000.000.";
+    else if(g<n)t="Di bawah nisab "+rupiah(n)+". Menurut Fatwa MUI, penghasilan dikumpulkan setahun lalu dizakati bila mencapai nisab."+(k==="24"&&n14&&g>=n14?" Dengan acuan 14 karat (BAZNAS) sudah mencapai nisab.":"");
+    else{z=Math.round(g*kd);t="Mencapai nisab "+rupiah(n)+". Zakat "+rupiah(z)+"."}
+    $("b-status").textContent=t;return z}
   baris.after(ubah,f.querySelector('label[for="f-metode"]'),metode,qz);
   bentuk.onclick=function(e){var b=e.target.dataset.b;if(!b||e.target.disabled)return;pilihan=b;manual=false;segar()};
   ubah.onclick=function(){manual=!manual;segar();if(manual)(pilihan==="beras"?beras:uang).focus()};
@@ -61,21 +83,22 @@ function pasang(){
   }
   function segar(){
     var p=periode(),dana=$("f-dana").value,fitrah=dana==="fitrah",nonTunai=metode.value!=="langsung",jiwa=+$("f-jiwa").value||0;
-    var hanya=dana==="infaq";
-    if(nonTunai||dana==="mal")pilihan="uang";
-    bentuk.hidden=dana==="mal"||hanya;
+    var hanya=dana==="infaq",tanpaBeras=dana==="mal"||dana==="penghasilan";
+    var hasilan=dana==="penghasilan",zp=hasilan?hitung():0;ph.hidden=!hasilan;
+    if(nonTunai||tanpaBeras)pilihan="uang";
+    bentuk.hidden=tanpaBeras||hanya;
     $("f-untuk").parentNode.hidden=niat.hidden=hanya;
     if(hanya)$("k-nama").hidden=true;
     if(panel&&hanya!==saja){saja=hanya;panel.hidden=!hanya;tombol.hidden=hanya;cara.hidden=hanya;infaq.value="";tombol.textContent="Tambah infaq";tombol.setAttribute("aria-expanded","false")}
     bentuk.querySelectorAll("button").forEach(function(t){t.disabled=nonTunai&&t.dataset.b!=="uang";t.setAttribute("aria-pressed",String(t.dataset.b===pilihan))});
     var pakaiUang=!hanya&&pilihan!=="beras",pakaiBeras=!hanya&&pilihan!=="uang",campur=pilihan==="dua";
     /* otomatis hanya bila fitrah dan besaran periode sudah diisi */
-    var bisa=fitrah&&(!pakaiUang||p.uang_per_jiwa>0)&&(!pakaiBeras||p.beras_per_jiwa>0),oto=bisa&&!manual;
+    var bisa=hasilan?zp>0:fitrah&&(!pakaiUang||p.uang_per_jiwa>0)&&(!pakaiBeras||p.beras_per_jiwa>0),oto=bisa&&!manual;
     ubah.hidden=!bisa;ubah.textContent=manual?"Hitung otomatis":"Ubah jumlah";
     jb.hidden=!(campur&&oto);
     var nb=Math.min(+$("b-jb").value||0,jiwa),ju=campur?(nb>0?jiwa-nb:0):jiwa,jr=campur?nb:jiwa;
     uang.parentNode.hidden=!pakaiUang;$("k-beras").hidden=!pakaiBeras;
-    if(pakaiUang)isi(uang,ju*p.uang_per_jiwa,oto);else uang.value="";
+    if(pakaiUang)isi(uang,hasilan?zp:ju*p.uang_per_jiwa,oto);else uang.value="";
     if(pakaiBeras)isi(beras,jr*p.beras_per_jiwa,oto);else beras.value="";
     qz.hidden=!nonTunai;
     if(panel)panel.querySelectorAll(".qris,p").forEach(function(n){n.hidden=hanya||$("b-cara").value!=="qris"});
@@ -94,6 +117,8 @@ function pasang(){
   segar();
 }
 
+addEventListener("online",ambilAcuan);
+ambilAcuan();
 new MutationObserver(pasang).observe($("isi"),{childList:true});
 pasang();
 })();

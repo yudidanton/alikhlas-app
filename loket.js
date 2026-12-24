@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 var API=(window.APP_CONFIG||{}).api||"",K_DATA="loket_data",K_SESI="loket_sesi",K_ATUR="loket_cetak";
-var DANA={fitrah:"Zakat fitrah",mal:"Zakat mal",fidyah:"Fidyah"},METODE={langsung:"Diterima langsung",transfer:"Transfer",qris:"QRIS"},KERTAS={"58":"Struk termal 58 mm","80":"Struk termal 80 mm",lembar:"Kertas A4 / A5"};
+var DANA={fitrah:"Zakat fitrah",mal:"Zakat mal",penghasilan:"Zakat penghasilan",fidyah:"Fidyah"},METODE={langsung:"Diterima langsung",transfer:"Transfer",qris:"QRIS"},KERTAS={"58":"Struk termal 58 mm","80":"Struk termal 80 mm",lembar:"Kertas A4 / A5"};
 var sibuk=false,pesanSambung="";
 var $=function(id){return document.getElementById(id)};
 function x(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -70,7 +70,7 @@ function niat(dana,untuk,sebab,nama){
   if(dana==="fidyah"&&untuk==="diri"&&sebab==="sakit")return [AWAL+"هٰذِهِ الْفِدْيَةَ لِإِفْطَارِ صَوْمِ رَمَضَانَ"+AKHIR,"Nawaitu an ukhrija hādzihil fidyata li ifthāri shaumi Ramadhāna"+R,"Aku niat mengeluarkan fidyah ini karena tidak berpuasa Ramadhan"+K];
   if(dana==="fidyah"&&untuk==="diri"&&sebab==="qadha")return [AWAL+"هٰذِهِ الْفِدْيَةَ عَنْ تَأْخِيْرِ قَضَاءِ صَوْمِ رَمَضَانَ"+AKHIR,"Nawaitu an ukhrija hādzihil fidyata ‘an ta’khīri qadhā’i shaumi Ramadhāna"+R,"Aku niat mengeluarkan fidyah ini karena terlambat mengqadha puasa Ramadhan"+K];
   /* selain itu tidak menampilkan lafal Arab yang belum diperiksa */
-  return ["","","Niatkan dalam hati: "+(dana==="mal"?"mengeluarkan zakat harta":"membayar fidyah")+(untuk==="diri"?"":" untuk "+(nama||UNTUK[untuk].toLowerCase()))+", karena Allah Ta‘ala."]}
+  return ["","","Niatkan dalam hati: "+(dana==="mal"?"mengeluarkan zakat harta":dana==="penghasilan"?"mengeluarkan zakat penghasilan":"membayar fidyah")+(untuk==="diri"?"":" untuk "+(nama||UNTUK[untuk].toLowerCase()))+", karena Allah Ta‘ala."]}
 function tampilNiat(){
   var dana=$("f-dana").value,untuk=$("f-untuk").value,nama=$("k-nama").hidden?"":$("f-nama_niat").value.trim(),t=niat(dana,untuk,$("f-sebab").value,nama);
   var w=document.createElement("div");w.id="niat";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-label","Niat");
@@ -128,7 +128,7 @@ function catat(ev){
   ev.preventDefault();
   var s=sesi(),d=data(),p=d.periode;if(!s||!p||p.status!=="terbuka")return;
   var v={};["dana","untuk","jiwa","nama_muzaki","metode","uang","beras","infaq","barang","keterangan"].forEach(function(n){var e=$("f-"+n);v[n]=e?e.value.trim():""});
-  if(v.dana!=="fitrah")v.jiwa="";if(v.dana==="mal")v.beras="";
+  if(v.dana!=="fitrah")v.jiwa="";if(v.dana==="mal"||v.dana==="penghasilan")v.beras="";
   var salah=periksa(v);if(salah){alert(salah);return}
   var ringkas=DANA[v.dana]+(v.jiwa?", "+v.jiwa+" jiwa":"")+(v.uang?"\nUang: Rp "+v.uang:"")+(v.beras?"\nBeras: "+v.beras+" "+p.satuan_beras:"")+(v.barang?"\nBarang: "+v.barang:"")+(v.infaq?"\nInfaq: Rp "+v.infaq:"")+"\nUntuk: "+UNTUK[v.untuk]+"\nNama: "+(v.nama_muzaki||"-");
   if(!confirm("Simpan dan buat kuitansi?\n\n"+ringkas))return;
@@ -165,7 +165,7 @@ function gambar(){
   $("keluar").onclick=keluar;gambarPita();gambarDaftar()}
 function opsi(o,v){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===v?" selected":"")+">"+x(o[k])+"</option>"}).join("")}
 function segarSaran(){if(!$("f-dana"))return;var p=data().periode,dn=$("f-dana").value,n=+$("f-jiwa").value,s=[];
-  $("k-jiwa").hidden=dn!=="fitrah";$("k-beras").hidden=dn==="mal";$("k-sebab").hidden=dn!=="fidyah";$("k-nama").hidden=["istri","anakl","anakp","lain"].indexOf($("f-untuk").value)<0;
+  $("k-jiwa").hidden=dn!=="fitrah";$("k-beras").hidden=dn==="mal"||dn==="penghasilan";$("k-sebab").hidden=dn!=="fidyah";$("k-nama").hidden=["istri","anakl","anakp","lain"].indexOf($("f-untuk").value)<0;
   if(dn==="fitrah"&&n>0&&p.uang_per_jiwa)s.push(rp(n*p.uang_per_jiwa));if(dn==="fitrah"&&n>0&&p.beras_per_jiwa)s.push(desimal(n*p.beras_per_jiwa)+" "+p.satuan_beras);
   $("saran").textContent=s.length?"Besaran untuk "+n+" jiwa: "+s.join(" atau "):""}
 function gambarPita(){

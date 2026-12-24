@@ -3681,7 +3681,7 @@ sinkron();
 /* ---- Keuangan masjid: Infaq (masjid/sosial), Qurban, Zakat, lembar konfirmasi, kartu Qurban di Beranda ----
    Hanya berlaku di sisi Masjid. Di sisi Majelis, semua fungsi bawaan berjalan seperti semula. */
 var el=function(i){return document.getElementById(i)},mm=function(){return html.classList.contains("mm")};
-var untukI="masjid",zkTab="fitrah";
+var untukI="masjid",zkTab="fitrah",zkKarat="24";
 MIK.dok=ik('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>');
 var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 function hero(t,p){return '<div class="hero2"><div class="lg lm" role="img" aria-label="Logo Masjid Jami\' Al-Ikhlas"></div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'}
@@ -3719,16 +3719,51 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!kf.hidden)
 
 /* --- halaman Keuangan: pengganti iqRender bawaan hanya di sisi Masjid --- */
 var iqRenderAsli=iqRender;
+/* Keuangan sisi Masjid: halaman pembuka berisi kartu; Infaq, Donasi, Qurban, dan Zakat punya halaman sendiri. IQ_TAB "menu" = pembuka. */
+var KU_NAMA={menu:"Keuangan",infaq:"Infaq",zakat:"Zakat",donasi:"Donasi",qurban:"Qurban"},kuDariMenu=false;
+function kuDaftar(){return ["infaq","zakat"].concat(dnAktif()?["donasi"]:[],["qurban"])}
+function kuIkon(k){return k==="zakat"?MIK.zakat:k==="donasi"?ik('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 3 12 7zm0 0c3 0 5-1 5-2.500S14 3 12 7z"/>'):k==="qurban"?ik('<path d="M5 9c-2 0-3-2-3-4 2 0 4 1 4.5 2.5M19 9c2 0 3-2 3-4-2 0-4 1-4.5 2.5M6.5 8c1.5-2 9.5-2 11 0 0 6-2.500 12-5.500 12S6.500 14 6.500 8zM10 12h.01M14 12h.01"/>'):I(IC.dompet)}
+function kuStatus(k){
+  if(k==="infaq")return "Umum, donatur tetap, dan listrik";
+  if(k==="zakat")return "Fitrah, mal, penghasilan, dan fidyah";
+  if(k==="donasi")return esc(DATA.donasi.judul||"Donasi program");
+  return !QURBAN.asli?"Belum diisi pengurus":qbBuka()?"Pendaftaran masih dibuka":"Lihat informasi qurban"}
+function kuBuka(k){IQ_TAB=k;kuDariMenu=true;iqRender();el("pg-infaq").scrollTop=0}
 iqRender=function(){
   if(!mm()){iqRenderAsli();return}
   iqPakai();
-  if(window.__qbBuka){IQ_TAB="qurban";window.__qbBuka=false}
-  var b=el("pb-infaq"),tabs=[["infaq","Infaq"]].concat(dnAktif()?[["donasi","Donasi"]]:[],[["qurban","Qurban"],["zakat","Zakat"]]);
-  if(!tabs.some(function(x){return x[0]===IQ_TAB}))IQ_TAB="infaq";
-  b.innerHTML='<div class="seg tl-seg tl-seg'+tabs.length+'" role="group" aria-label="Pilih halaman">'+tabs.map(function(x){return '<button type="button" data-iqt="'+x[0]+'" aria-pressed="'+(IQ_TAB===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>';
-  ({infaq:iqInfaqM,donasi:dnHalaman,qurban:iqQurbanM,zakat:zakatM})[IQ_TAB]();
-  b.querySelectorAll("[data-iqt]").forEach(function(x){x.onclick=function(){IQ_TAB=x.dataset.iqt;iqRender();var n=b.querySelector('[data-iqt="'+IQ_TAB+'"]');if(n)n.focus({preventScroll:true});el("pg-infaq").scrollTop=0}});
+  var b=el("pb-infaq");
+  if(IQ_TAB!=="menu"&&kuDaftar().indexOf(IQ_TAB)<0)IQ_TAB="menu";
+  el("pt-infaq").textContent=KU_NAMA[IQ_TAB];
+  if(IQ_TAB==="menu"){
+    b.innerHTML='<div class="adm-list">'+kuDaftar().map(function(k){return '<button type="button" class="lnk" data-ku="'+k+'"><span class="adm-mi">'+kuIkon(k)+'<span style="text-align:left"><b>'+KU_NAMA[k]+'</b><br><small>'+kuStatus(k)+'</small></span></span>'+I(IC.chev)+'</button>'}).join("")+'</div>';
+    b.querySelectorAll("[data-ku]").forEach(function(x){x.onclick=function(){kuBuka(x.dataset.ku)}});
+  }else{
+    b.innerHTML='<div id="iq-isi" style="display:grid;gap:16px;min-width:0"></div>';
+    ({infaq:iqInfaqM,donasi:dnHalaman,qurban:iqQurbanM,zakat:zakatM})[IQ_TAB]();
+  }
   bind(b)};
+var bukaKuAsli=R.infaq;
+R.infaq=function(){
+  if(!mm()){window.__kuTuju=null;bukaKuAsli();return}
+  IQ_TAB=window.__kuTuju||(DN_BUKA?"donasi":window.__qbBuka?"qurban":"menu");
+  window.__kuTuju=null;window.__qbBuka=false;DN_BUKA=false;kuDariMenu=false;iqRender()};
+/* tombol kembali: dari halaman yang dibuka lewat kartu, kembali dulu ke Keuangan */
+SUBBACK["pg-infaq"]=function(){if(!mm()||!kuDariMenu||IQ_TAB==="menu")return false;IQ_TAB="menu";kuDariMenu=false;iqRender();return true};
+
+/* pintasan Beranda (hanya sisi Masjid); disorot sesuai musim menurut kalender hijriah perkiraan */
+(function(){
+  var pin=document.querySelector("section.short"),inf=pin&&pin.querySelector('[data-go="Infaq"]');if(!inf)return;
+  var st=document.createElement("style");st.textContent="html:not(.mm) .ku-s,.ku-s[hidden]{display:none!important}.ku-s.ku-hl .tile{background:var(--green);border-color:var(--green);color:#fff}";document.head.appendChild(st);
+  var bln=0,tgl=0;try{new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric",timeZone:"Asia/Jakarta"}).formatToParts(new Date()).forEach(function(q){if(q.type==="month")bln=+q.value;if(q.type==="day")tgl=+q.value})}catch(e){}
+  var setelah=inf;
+  ["zakat","donasi","qurban"].forEach(function(k){
+    var t=document.createElement("button");t.type="button";t.className="s ku-s"+((k==="zakat"&&bln===9)||(k==="qurban"&&(bln===11||(bln===12&&tgl<=13)))?" ku-hl":"");t.id="ku-s-"+k;
+    t.innerHTML='<span class="tile">'+kuIkon(k)+'</span>'+KU_NAMA[k];t.hidden=k==="donasi";
+    t.onclick=function(){window.__kuTuju=k;back=t;openPage("infaq")};
+    setelah.insertAdjacentElement("afterend",t);setelah=t});
+  inf.addEventListener("click",function(){if(mm())window.__kuTuju="infaq"},true)})();
+var dnKartuKu=dnKartu;dnKartu=function(){dnKartuKu();var t=el("ku-s-donasi");if(t)t.hidden=!dnAktif()};
 
 /* --- Infaq: tiga bagian (Umum, Donatur tetap, Listrik) --- */
 var iqBag="umum";
@@ -3902,6 +3937,15 @@ function zkKalk(d){
       var z=Math.round(n*kadar);
       return {rows:[["Status","Mencapai nisab, haul belum diperiksa"],["Perkiraan zakat bila haul terpenuhi",rp(z)]],nominal:z,
         catatan:"Zakat mal ini wajib bila harta juga sudah dimiliki selama satu haul (satu tahun hijriah). Kalkulator belum memeriksa syarat tersebut."}}}}
+  if(zkTab==="penghasilan"){
+    var n14=zkKarat==="14",teksN=n14?d.nisab14:d.nisab,nisabP=parseAngka(teksN),lain=parseAngka(d.nisab14),kadarP=parseKadar(d.kadar);
+    if(!(nisabP>0)||bukanRp(teksN))return {tak:"Belum dapat dihitung: nisab emas "+zkKarat+" karat dalam Rupiah belum diisi pengurus."};
+    if(!(kadarP>0&&kadarP<=0.2))return {tak:"Belum dapat dihitung: kadar zakat belum diisi dengan benar oleh pengurus."};
+    return {lb:"Penghasilan per bulan (Rp)",ph:"Rp 0",uang:true,baca:bacaRupiah,salah:"Isi nominal dengan angka saja, mis. 10.000.000.",hit:function(n){
+      if(n<nisabP)return {rows:[["Status","Di bawah nisab bulanan "+rp(nisabP)]],nominal:null,
+        catatan:"Menurut Fatwa MUI No. 3 Tahun 2003, penghasilan yang belum mencapai nisab dikumpulkan selama satu tahun, lalu dizakati bila penghasilan bersihnya mencapai nisab."+(!n14&&lain>0&&n>=lain?" Dengan acuan 14 karat (BAZNAS), jumlah ini sudah mencapai nisab.":"")};
+      var z=Math.round(n*kadarP);
+      return {rows:[["Perkiraan zakat per bulan",rp(z)]],nominal:z}}}}
   if(zkTab==="fidyah"){
     var perHari=parseAngka(d.perHari);
     if(!(perHari>0))return {tak:"Besaran fidyah per hari belum diisi pengurus."};
@@ -3909,14 +3953,14 @@ function zkKalk(d){
   return null}
 /* --- Zakat: fitrah, mal, fidyah. Data dari DATA.zakat (diisi pengurus lewat Sheet) --- */
 function zakatM(){
-  var b=el("iq-isi"),hd=hero("Zakat","Fitrah, mal, dan fidyah");
+  var b=el("iq-isi"),hd=hero("Zakat","Fitrah, mal, penghasilan, dan fidyah");
   if(!DATA){b.innerHTML=hd+KOSONG("Data zakat belum dapat dimuat. Periksa sambungan internet lalu buka halaman ini lagi.");return}
   var z=DATA.zakat;if(!z){b.innerHTML=hd+KOSONG("Informasi zakat belum diisi pengurus.");return}
-  var T=[["fitrah","Fitrah"],["mal","Mal"],["fidyah","Fidyah"]],d=z[zkTab],nama={fitrah:"Zakat fitrah",mal:"Zakat mal",fidyah:"Fidyah"}[zkTab],
+  var T=[["fitrah","Fitrah"],["mal","Mal"],["penghasilan","Penghasilan"],["fidyah","Fidyah"]],d=z[zkTab],nama={fitrah:"Zakat fitrah",mal:"Zakat mal",fidyah:"Fidyah",penghasilan:"Zakat penghasilan"}[zkTab],
    sub='<div class="mm-sub" role="group" aria-label="Jenis zakat">'+T.map(function(x){return '<button type="button" data-zk="'+x[0]+'" aria-selected="'+(zkTab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(!d){b.innerHTML=hd+sub+KOSONG("Informasi "+nama.toLowerCase()+" belum diisi pengurus.");ikatZk(b);return}
-  var intro={fitrah:"Zakat fitrah ditunaikan sebelum salat Idul Fitri. Besarannya untuk setiap jiwa:",mal:"Zakat mal ditunaikan bila harta telah mencapai nisab dan haulnya.",fidyah:"Fidyah diberikan bagi yang tidak mampu berpuasa. Besarannya per hari:"}[zkTab],
-   rows={fitrah:[["Beras",fmt(d.beras)],["Uang",fmt(d.uang," per jiwa")],["Batas waktu",d.batas?tglPnjg(d.batas):""]],mal:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],fidyah:[["Per hari",fmt(d.perHari)]]}[zkTab].filter(function(r){return r[1]}),
+  var intro={fitrah:"Zakat fitrah ditunaikan sebelum salat Idul Fitri. Besarannya untuk setiap jiwa:",mal:"Zakat mal ditunaikan bila harta telah mencapai nisab dan haulnya.",fidyah:"Fidyah diberikan bagi yang tidak mampu berpuasa. Besarannya per hari:",penghasilan:"Zakat penghasilan ditunaikan dari penghasilan yang mencapai nisab."}[zkTab],
+   rows={fitrah:[["Beras",fmt(d.beras)],["Uang",fmt(d.uang," per jiwa")],["Batas waktu",d.batas?tglPnjg(d.batas):""]],mal:[["Nisab",fmt(d.nisab)],["Kadar",fmt(d.kadar)]],fidyah:[["Per hari",fmt(d.perHari)]],penghasilan:[["Nisab per bulan, 24 karat",fmt(d.nisab)],["Nisab per bulan, 14 karat",fmt(d.nisab14)],["Kadar",fmt(d.kadar)]]}[zkTab].filter(function(r){return r[1]}),
    tile=function(l,v,s){return '<div class="mm-tile"><div class="mm-tl">'+l+'</div><div class="mm-tv">'+v+'</div>'+(s?'<div class="mm-tl">'+s+'</div>':'')+'</div>'},
    tiles=[];
   var jm=(zkTab==="fidyah"&&d.pemberi!=null&&d.pemberi!=="")?d.pemberi:d.muzaki;
@@ -3924,14 +3968,16 @@ function zakatM(){
   var tk=fmt(zkTab==="fitrah"?d.uangTerkumpul:d.terkumpul);
   if(tk)tiles.push(tile("Zakat terkumpul",esc(tk),zkTab==="fitrah"&&d.berasTerkumpul?esc(d.berasTerkumpul)+" beras":""));
   var dok=dokHtml(d.dokumen,"Catatan transfer dan tunai (PDF)");
-  var kalk=zkKalk(d),judul='<h3>Hitung perkiraan '+nama.toLowerCase()+' saya</h3>',
+  var pilihK=zkTab!=="penghasilan"?"":'<div class="mm-sub" role="group" aria-label="Acuan nisab">'+[["24","24 karat"],["14","14 karat (BAZNAS)"]].map(function(k){return '<button type="button" data-karat="'+k[0]+'" aria-selected="'+(zkKarat===k[0])+'">'+k[1]+'</button>'}).join("")+'</div>';
+  var jelas=zkTab!=="penghasilan"?"":'<div class="pc"><h3>Mengapa ada dua acuan?</h3><p>Nisab zakat penghasilan senilai 85 gram emas. Fatwa MUI No. 3 Tahun 2003 tidak menyebut kadar karatnya.</p><ul class="kb-tips"><li><b>24 karat (emas murni):</b> acuan yang lazim dipakai sebelumnya. Nisabnya lebih tinggi.</li><li><b>14 karat (kadar emas 58,33% sampai 62,49%):</b> ditetapkan BAZNAS untuk tahun 2026 (SK Ketua No. 15 Tahun 2026). Nisabnya lebih rendah, sehingga lebih banyak penghasilan yang wajib dizakati.</li></ul><p class="note2" style="text-align:left">Komisi Fatwa MUI pada Maret 2026 menyatakan masih mengkaji soal karat ini. Silakan ikuti pendapat yang Anda yakini atau tanyakan kepada ustaz.</p></div>';
+  var kalk=zkKalk(d),judul='<h3>Hitung perkiraan '+nama.toLowerCase()+' saya</h3>'+pilihK,
    kalkHtml=!kalk?"":kalk.tak?('<div class="pc" id="zk-kalk">'+judul+'<p class="note2">'+kalk.tak+'</p></div>'):('<div class="pc" id="zk-kalk">'+judul+
     '<label class="lb" for="zk-in">'+kalk.lb+'</label><input class="fld" id="zk-in" inputmode="numeric" maxlength="'+(kalk.uang?20:4)+'" placeholder="'+kalk.ph+'">'+
     '<div id="zk-hasil" aria-live="polite"></div>'+
     (kalk.ket?'<p class="note2">'+kalk.ket+'</p>':'')+
     '<p class="note2">Perkiraan ini dihitung langsung di perangkat Anda dan tidak dikirim ke mana pun.</p></div>');
   b.innerHTML=hd+sub+'<div class="pc"><p>'+intro+'</p>'+rows.map(function(r){return '<div class="bs-wl"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'}).join("")+'</div>'+
-   kalkHtml+
+   kalkHtml+jelas+
    (tiles.length?'<div class="mm-tiles">'+tiles.join("")+'</div>':'')+
    (rekHtml()?'<div class="pc">'+rekHtml()+'<p class="mm-bt">Berita transfer: <b>'+nama+'</b></p></div>':'')+
    (INFAQ.qris?'<div class="pc">'+qrisHtml()+'</div>':'')+
@@ -3939,6 +3985,7 @@ function zakatM(){
    (dok?'<div class="mm-list">'+dok+'</div>':'')+
    '<p class="note2">Aplikasi hanya menampilkan total, tanpa daftar nama pemberi zakat maupun penerima.</p>';
   ikatZk(b);
+  b.querySelectorAll("[data-karat]").forEach(function(x){x.onclick=function(){zkKarat=x.dataset.karat;zakatM();var n=b.querySelector('[data-karat="'+zkKarat+'"]');if(n)n.focus({preventScroll:true})}});
   var zkNom=null,zkRingkas=null;
   if(kalk&&!kalk.tak){var inEl=el("zk-in"),hasilEl=el("zk-hasil");
     inEl.addEventListener("input",function(){
@@ -4001,21 +4048,23 @@ admInfaq=function(b,t){admInfaqAsli(b,t);
     await api("simpanInfaq",{rekening:el("iq-rek").value,qris:el("iq-qris").value,wa:el("iq-wa").value,dokumenMasjid:el("iq-dm").value,dokumenSosial:el("iq-ds").value});
     await admSegar();say("Tersimpan");admGo("infaq")}catch(e){admGalat(e)}})}};
 function admZakat(b,t){
-  t.textContent="Zakat";
-  var z=(ADM.data&&ADM.data.zakat)||{},f=z.fitrah||{},m=z.mal||{},d=z.fidyah||{},
+  t.textContent="Pengaturan zakat";
+  var z=(ADM.data&&ADM.data.zakat)||{},f=z.fitrah||{},m=z.mal||{},d=z.fidyah||{},g=z.penghasilan||{},
    fl=function(id,lab,val,o){o=o||{};return '<label class="lb" for="'+id+'" style="margin-top:14px">'+lab+'</label><input class="fld" id="'+id+'" '+(o.t||"")+' maxlength="'+(o.m||40)+'" value="'+esc(val==null?"":val)+'">'},
    num='inputmode="numeric"',dk='type="url" placeholder="https://"';
   b.innerHTML=admAtas("menu","Panel pengurus")+
-   '<div class="pc"><h3>Zakat fitrah</h3>'+fl("zk-f-beras","Beras per jiwa",f.beras)+admCat("Contoh: 2,5 kg")+fl("zk-f-uang","Uang per jiwa (Rp)",f.uang,{t:num,m:12})+fl("zk-f-batas","Batas waktu",f.batas,{t:'type="date"',m:10})+fl("zk-f-muzaki","Jumlah muzaki",f.muzaki,{t:num,m:7})+fl("zk-f-ut","Zakat terkumpul, uang (Rp)",f.uangTerkumpul,{t:num,m:14})+fl("zk-f-bt","Zakat terkumpul, beras",f.berasTerkumpul)+fl("zk-f-dok","Tautan dokumen PDF (boleh kosong)",f.dokumen,{t:dk,m:300})+'</div>'+
-   '<div class="pc" style="margin-top:14px"><h3>Zakat mal</h3>'+fl("zk-m-nisab","Nisab",m.nisab,{m:60})+fl("zk-m-kadar","Kadar",m.kadar,{m:20})+admCat("Contoh: 2,5%")+fl("zk-m-muzaki","Jumlah muzaki",m.muzaki,{t:num,m:7})+fl("zk-m-ut","Zakat terkumpul (Rp)",m.terkumpul,{t:num,m:14})+fl("zk-m-dok","Tautan dokumen PDF (boleh kosong)",m.dokumen,{t:dk,m:300})+'</div>'+
-   '<div class="pc" style="margin-top:14px"><h3>Fidyah</h3>'+fl("zk-d-hari","Besaran per hari (Rp)",d.perHari,{t:num,m:12})+fl("zk-d-pemberi","Jumlah pemberi",d.pemberi,{t:num,m:7})+fl("zk-d-ut","Fidyah terkumpul (Rp)",d.terkumpul,{t:num,m:14})+fl("zk-d-dok","Tautan dokumen PDF (boleh kosong)",d.dokumen,{t:dk,m:300})+'</div>'+
-   admCat("Aplikasi hanya menampilkan total: jumlah muzaki dan zakat terkumpul. Tidak ada nama pemberi maupun penerima. Kolom yang dikosongkan tidak ditampilkan.")+
+   '<div class="pc"><h3>Zakat fitrah</h3>'+fl("zk-f-beras","Beras per jiwa",f.beras)+admCat("Contoh: 2,5 kg")+fl("zk-f-uang","Uang per jiwa (Rp)",f.uang,{t:num,m:12})+fl("zk-f-batas","Batas waktu",f.batas,{t:'type="date"',m:10})+fl("zk-f-dok","Tautan dokumen PDF (boleh kosong)",f.dokumen,{t:dk,m:300})+'</div>'+
+   '<div class="pc" style="margin-top:14px"><h3>Zakat mal</h3>'+fl("zk-m-nisab","Nisab",m.nisab,{m:60})+fl("zk-m-kadar","Kadar",m.kadar,{m:20})+admCat("Contoh: 2,5%")+fl("zk-m-dok","Tautan dokumen PDF (boleh kosong)",m.dokumen,{t:dk,m:300})+'</div>'+
+   '<div class="pc" style="margin-top:14px"><h3>Zakat penghasilan</h3>'+fl("zk-p-nisab","Nisab per bulan, emas 24 karat (Rp)",g.nisab,{m:60})+fl("zk-p-nisab14","Nisab per bulan, emas 14 karat (Rp)",g.nisab14,{m:60})+admCat("BAZNAS 2026: 14 karat 7.640.144; hitungan 24 karat dalam kajiannya sekitar 18.557.937. Periksa lagi tiap tahun.")+fl("zk-p-kadar","Kadar",g.kadar,{m:20})+admCat("Contoh: 2,5%")+fl("zk-p-dok","Tautan dokumen PDF (boleh kosong)",g.dokumen,{t:dk,m:300})+'</div>'+
+   '<div class="pc" style="margin-top:14px"><h3>Fidyah</h3>'+fl("zk-d-hari","Besaran per hari (Rp)",d.perHari,{t:num,m:12})+fl("zk-d-dok","Tautan dokumen PDF (boleh kosong)",d.dokumen,{t:dk,m:300})+'</div>'+
+   admCat("Jumlah muzaki dan zakat terkumpul dihitung otomatis dari Pencatatan zakat. Kolom yang dikosongkan tidak ditampilkan.")+
    '<button type="button" class="btn2 pri" id="zk-simpan" style="width:100%;margin-top:14px">Simpan</button>';
   el("zk-simpan").onclick=function(){admJalan(el("zk-simpan"),"Menyimpan…",async function(){try{
     var v=function(i){return el(i).value};
-    await api("simpanZakat",{fitrah_beras:v("zk-f-beras"),fitrah_uang:v("zk-f-uang"),fitrah_batas:v("zk-f-batas"),fitrah_muzaki:v("zk-f-muzaki"),fitrah_uangTerkumpul:v("zk-f-ut"),fitrah_berasTerkumpul:v("zk-f-bt"),fitrah_dokumen:v("zk-f-dok"),
-      mal_nisab:v("zk-m-nisab"),mal_kadar:v("zk-m-kadar"),mal_muzaki:v("zk-m-muzaki"),mal_terkumpul:v("zk-m-ut"),mal_dokumen:v("zk-m-dok"),
-      fidyah_perHari:v("zk-d-hari"),fidyah_pemberi:v("zk-d-pemberi"),fidyah_terkumpul:v("zk-d-ut"),fidyah_dokumen:v("zk-d-dok")});
+    await api("simpanZakat",{fitrah_beras:v("zk-f-beras"),fitrah_uang:v("zk-f-uang"),fitrah_batas:v("zk-f-batas"),fitrah_dokumen:v("zk-f-dok"),
+      mal_nisab:v("zk-m-nisab"),mal_kadar:v("zk-m-kadar"),mal_dokumen:v("zk-m-dok"),
+      fidyah_perHari:v("zk-d-hari"),fidyah_dokumen:v("zk-d-dok"),
+      penghasilan_nisab:v("zk-p-nisab"),penghasilan_nisab14:v("zk-p-nisab14"),penghasilan_kadar:v("zk-p-kadar"),penghasilan_dokumen:v("zk-p-dok")});
     await admSegar();say("Tersimpan");admGo("zakat")}catch(e){admGalat(e)}})}}
 function admDonatur(b,t){
   t.textContent="Donatur tetap";
@@ -4208,7 +4257,7 @@ buatHalaman("layanan","Layanan masjid",function(pb){
   pb.innerHTML=hero("Layanan masjid","Masjid Jami' Al-Ikhlas")+kartu+
    '<div class="pc"><h3>Ikut mendukung layanan</h3><p>Layanan ini berjalan dari kepedulian jamaah dan warga. Anda dapat membantu keberlangsungannya.</p>'+
    '<div class="aksi" style="margin-top:12px"><button type="button" class="btn2 pri" id="ly-dt">Jadi donatur tetap</button><button type="button" class="btn2 sec" id="ly-wk">Wakaf perlengkapan atau ambulans</button></div></div>';
-  el("ly-dt").onclick=function(){openPage("infaq");setTimeout(function(){var c=document.querySelector('[data-bag="donatur"]');if(c)c.click()},80)};
+  el("ly-dt").onclick=function(){window.__kuTuju="infaq";openPage("infaq");setTimeout(function(){var c=document.querySelector('[data-bag="donatur"]');if(c)c.click()},80)};
   el("ly-wk").onclick=function(){dnWa("Assalamu'alaikum, saya ingin berwakaf untuk layanan "+MAS.nama+" (perlengkapan jenazah atau ambulans). Mohon informasi tata caranya.\n\nNama: ......\nBentuk wakaf: ......\n\nJazakumullahu khairan.")}});
 buatHalaman("tmasjid","Tentang masjid",function(pb){
   var pg=MAS.pengurus.map(function(x){return '<div class="vrow"><span>'+esc(x.j||"")+'</span><b>'+esc(x.n||"")+'</b></div>'}).join("");

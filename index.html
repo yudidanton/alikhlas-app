@@ -116,6 +116,7 @@ html.mm .short [data-go="Infaq"]{order:3}
 html.mm .short #ku-s-zakat{order:4}
 html.mm .short #ku-s-qurban{order:5}
 html.mm .short #ku-s-donasi{order:6}
+html.mm .short #ku-s-layanan{order:7}
 .s:active{transform:scale(.94)}.s:active .tile{background:var(--green);border-color:var(--green);color:#fff}
 .s{-webkit-tap-highlight-color:transparent;transition:transform var(--d1) var(--ease),background .15s,border-color .15s,box-shadow .2s}
 .art{transition:transform .18s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
@@ -3668,11 +3669,12 @@ buatHalaman("minfo","Informasi",function(pb){
    baris(MIK.info,"Informasi dan pengumuman","Kabar terbaru dari pengurus","informasi")+
    baris(MIK.info,"Tentang masjid","Alamat, pengurus, dan kegiatan","tmasjid")+
    (layananAda()?baris(LAY_IK,"Layanan masjid",esc(layananRingkas()),"layanan"):"")+
+   (KEMITRAAN_AKTIF?baris(MIT_IK,"Kemitraan","Mitra masjid dan cara bekerja sama","mitra"):"")+
    baris(MIK.telp,"Hubungi pengurus","Kontak pengurus masjid","hubungi")+
    baris(MIK.info,"Tentang aplikasi","Versi dan keterangan aplikasi","tentang")+'</div>'});
 
 /* halaman bawaan yang dibuka dari tab Masjid memakai mekanisme halaman bersarang aplikasi (SUBP): tab asal tetap terbuka di bawahnya, sehingga Kembali mendarat di tab itu */
-[["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang","tmasjid","layanan"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
+[["mibadah",["sholat","kiblat","tasbih","tahlil","doa","kalender"]],["minfo",["informasi","hubungi","tentang","tmasjid","layanan","mitra"]]].forEach(function(g){g[1].forEach(function(c){if(!SUBP[c])SUBP[c]=g[0]})});
 var asal=document.querySelector("nav.tabs"),tabsM=document.createElement("nav");
 tabsM.className="tabs";tabsM.id="tabsM";tabsM.setAttribute("aria-label","Navigasi masjid");
 var icB=asal&&asal.querySelector(".tab svg")?asal.querySelector(".tab svg").outerHTML:ik('<path d="M4 11l8-7 8 7v9H4z"/>');
@@ -4254,6 +4256,13 @@ function kartuLayanan(){
   if(!ada){sec.innerHTML="";return}
   sec.innerHTML='<div class="mm-list">'+baris(LAY_IK,"Layanan masjid",esc(layananRingkas()),"layanan")+'</div>';
   sec.querySelector("button").onclick=function(){back=null;openPage("layanan")}}
+/* pintasan Layanan di Beranda (hanya sisi Masjid, memakai kelas ku-s) */
+(function(){
+  var pin=document.querySelector("section.short");if(!pin)return;
+  var t=document.createElement("button");t.type="button";t.className="s ku-s";t.id="ku-s-layanan";
+  t.innerHTML='<span class="tile">'+ik('<path d="M3 20h18M4 17h16a8 8 0 0 0-16 0zM12 9V6M9.5 6h5"/>')+'</span>Layanan';
+  t.onclick=function(){back=t;openPage("layanan")};
+  pin.appendChild(t)})();
 var isiBerandaAsli=isiBeranda;
 isiBeranda=function(){isiBerandaAsli.apply(this,arguments);try{kartuLayanan()}catch(e){}};
 
@@ -4272,16 +4281,62 @@ buatHalaman("layanan","Layanan masjid",function(pb){
    '<div class="aksi" style="margin-top:12px"><button type="button" class="btn2 pri" id="ly-dt">Jadi donatur tetap</button><button type="button" class="btn2 sec" id="ly-wk">Wakaf perlengkapan atau ambulans</button></div></div>';
   el("ly-dt").onclick=function(){window.__kuTuju="infaq";openPage("infaq");setTimeout(function(){var c=document.querySelector('[data-bag="donatur"]');if(c)c.click()},80)};
   el("ly-wk").onclick=function(){dnWa("Assalamu'alaikum, saya ingin berwakaf untuk layanan "+MAS.nama+" (perlengkapan jenazah atau ambulans). Mohon informasi tata caranya.\n\nNama: ......\nBentuk wakaf: ......\n\nJazakumullahu khairan.")}});
-buatHalaman("tmasjid","Tentang masjid",function(pb){
-  var pg=MAS.pengurus.map(function(x){return '<div class="vrow"><span>'+esc(x.j||"")+'</span><b>'+esc(x.n||"")+'</b></div>'}).join("");
+/* ---- Kemitraan: halaman informasi statis. Prosesnya lewat kontak langsung, aplikasi tidak menyimpan apa pun ---- */
+/* Teks di bawah masih usulan: sesuaikan dengan keputusan Tim Inti. false = sembunyikan menu Kemitraan */
+var KEMITRAAN_AKTIF=true;
+/* Nomor yang dihubungi untuk kemitraan. Contoh: {nama:"Nama pengurus",hp:"08xxxxxxxxxx"}. Selama hp kosong, tombol membuka halaman Hubungi pengurus */
+var MIT_KONTAK={nama:"Divisi Humas",hp:"+62 812-2231-181"};
+var MIT_IK=ik('<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a4 4 0 0 1 0 8M22 21v-1a5 5 0 0 0-4-4.9"/>');
+var MIT_BENTUK=[["Donasi","Dukungan dana atau barang tanpa imbalan. Nama ditampilkan hanya bila pemberi berkenan."],
+  ["Sponsor kegiatan","Dukungan untuk kegiatan tertentu, dengan pencantuman nama atau logo selama masa yang disepakati."],
+  ["Kerja sama program","Program yang dijalankan bersama, dengan pembagian tugas yang disepakati tertulis."]];
+var MIT_SYARAT=["Identitas lembaga atau penanggung jawab jelas.","Disetujui pengurus masjid secara bersama.","Kesepakatan dibuat tertulis, memuat bentuk, masa berlaku, dan cara mengakhiri.","Mitra tidak memengaruhi isi kajian maupun kebijakan masjid.","Nama, logo, dan kontak hanya ditampilkan dengan persetujuan tertulis."];
+var MIT_TOLAK=["Rokok dan minuman keras","Perjudian","Pinjaman berbunga","Partai atau kampanye politik","Usaha yang diragukan kehalalannya"];
+var MIT_ALUR=["Baca syarat, lalu hubungi pengurus.","Pengurus memeriksa identitas dan usaha atau lembaga.","Pengurus bermusyawarah untuk menyetujui atau menolak.","Kesepakatan ditandatangani bila disetujui.","Kerja sama berjalan dan dilaporkan sampai masa berlaku selesai."];
+function mtKontak(){
+  var n=waNum(MIT_KONTAK.hp);
+  if(!n)return '<button type="button" class="lnk" data-page="hubungi">Hubungi pengurus'+CV+'</button>';
+  var pesan="Assalamu'alaikum, saya ingin bertanya tentang kerja sama dengan "+MAS.nama+".";
+  return '<div class="pc"><h3>Kontak kemitraan</h3>'+(MIT_KONTAK.nama?'<p>'+esc(MIT_KONTAK.nama)+'</p>':'')+'<p><b>'+esc(MIT_KONTAK.hp)+'</b></p>'+
+    '<div class="aksi" style="margin-top:12px"><a class="btn2 pri" href="https://wa.me/'+n+'?text='+encodeURIComponent(pesan)+'" target="_blank" rel="noopener">'+I(IC.hubung)+'WhatsApp</a><a class="btn2 sec" href="tel:+'+n+'">'+I(IC.tel)+'Telepon</a></div></div>'}
+buatHalaman("mitra","Kemitraan",function(pb){
+  var li=function(a){return a.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")};
+  pb.innerHTML=hero("Kemitraan","Kerja sama dalam kebaikan bersama Masjid Jami' Al-Ikhlas","mitra")+
+    '<div class="pc"><p>Masjid terbuka untuk bekerja sama dengan lembaga, pelaku usaha, maupun perorangan dalam kegiatan yang bermanfaat bagi jamaah dan warga.</p></div>'+
+    '<div class="pc"><h3>Bentuk kerja sama</h3><ul class="kb-tips">'+MIT_BENTUK.map(function(x){return '<li><b>'+x[0]+':</b> '+x[1]+'</li>'}).join("")+'</ul></div>'+
+    '<div class="pc"><h3>Syarat</h3><ul class="kb-tips">'+li(MIT_SYARAT)+'</ul></div>'+
+    '<div class="pc"><h3>Tidak diterima</h3><ul class="kb-tips">'+li(MIT_TOLAK)+'</ul></div>'+
+    '<div class="pc"><h3>Alur kemitraan</h3><ol class="kb-tips" style="list-style:decimal">'+li(MIT_ALUR)+'</ol></div>'+
+    mtKontak();
+  bind(pb)});
+/* ---- Struktur kepengurusan DKM sesuai SK, ditambah koreksi nama terakhir. Ubah di sini bila susunan berganti ---- */
+var DKM_PERIODE="2022–2026",tmTab="profil";
+var DKM_PEMBINA=["H. Iskandar, S.Ag","KH. Zainal Abidin, S.Ag, MM","DR. H. Asep Kamaluddin Nashir, S.Ag, M.Si","Ust. Bahrum, S.Pdi"];
+var DKM_HARIAN=[["Ketua","Syarif Hidayatulloh, SE"],["Wakil Ketua","Firdaus"],["Sekretaris","Robi Sugara, SS"],["Bendahara I (Umum)","Muhammad Nur"],["Bendahara II (Harian)","Suhendar"]];
+var DKM_BIDANG=[["Ibadah, Dakwah, ZIS, dan Wakaf",["Ust. Taufik Dahlan","Ust. Agus Riyanto, S.Pd","Asmatulloh","M. Abroruddin"]],
+  ["Sarpras, Kebersihan, dan Keamanan",["Kamaludin","Budi Awanan","Richard","Bpk. Alim"]],
+  ["Humas, Sosial, dan Kelembagaan",["Muhammad Sidik","Iwan Setiawan","M. Awie","Nuklin Tarumi"]],
+  ["Dokumen, IT, dan Media Publikasi",["Awad Mukafi","Mawardi Labaik"]],
+  ["Kepemudaan dan PHBI",["Rusdian, SE","Mawadah","Remaja IRMAL"]]];
+function tmPengurus(){
+  var li=function(a){return '<ul class="kb-tips">'+a.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul>'};
+  return '<p class="note2" style="text-align:left;margin:0">Masa khidmat '+DKM_PERIODE+'</p>'+
+    '<div class="pc"><h3>Dewan Pembina dan Penasihat</h3>'+li(DKM_PEMBINA)+'</div>'+
+    '<div class="pc"><h3>Pengurus harian</h3>'+DKM_HARIAN.map(function(x){return '<div class="vrow"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join("")+'</div>'+
+    '<div class="pc"><h3>Bidang</h3>'+DKM_BIDANG.map(function(x){return '<details class="faq"><summary>'+x[0]+I(IC.chev)+'</summary><div style="padding-bottom:14px">'+li(x[1])+'</div></details>'}).join("")+'</div>'}
+buatHalaman("tmasjid","Tentang masjid",function(pb){tmTab="profil";tmRender(pb)});
+function tmRender(pb){
   pb.innerHTML=hero(esc(MAS.nama),"Serua, Bojongsari, Kota Depok")+
+   '<div class="mm-sub" role="group" aria-label="Bagian tentang masjid">'+[["profil","Profil"],["pengurus","Pengurus"]].map(function(x){return '<button type="button" data-tm="'+x[0]+'" aria-pressed="'+(tmTab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
+   (tmTab==="pengurus"?tmPengurus():
    (MAS.alamat?'<div class="pc"><h3>Alamat</h3><p>'+esc(MAS.alamat)+'</p><div class="aksi" style="margin-top:12px"><a class="btn2 pri" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(MAS.alamat)+'" target="_blank" rel="noopener">'+I(IC.pin)+'Buka di peta</a><button type="button" class="btn2 sec" id="tm-salin">'+I(IC.copy)+'Salin alamat</button></div></div>':"")+
    (MAS.sejarah.length?'<div class="pc"><h3>Sekilas masjid</h3>'+MAS.sejarah.map(function(t){return '<p>'+esc(t)+'</p>'}).join("")+'</div>':"")+
-   (pg?'<div class="pc"><h3>Susunan pengurus</h3>'+pg+'</div>':"")+
-   '<div class="pc"><h3>Kegiatan</h3><ul class="kb-tips">'+MAS.kegiatan.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul></div>'+
+   '<div class="pc"><h3>Kegiatan</h3><ul class="kb-tips">'+MAS.kegiatan.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul></div>')+
    '<button type="button" class="lnk" data-page="hubungi">Hubungi pengurus'+CV+'</button>';
+  pb.querySelectorAll("[data-tm]").forEach(function(x){x.onclick=function(){tmTab=x.dataset.tm;tmRender(pb);ikat(pb);var n=pb.querySelector('[data-tm="'+tmTab+'"]');if(n)n.focus({preventScroll:true});el("pg-tmasjid").scrollTop=0}});
+  bind(pb);
   var sl=document.getElementById("tm-salin");
-  if(sl)sl.onclick=function(){try{navigator.clipboard.writeText(MAS.alamat).then(function(){say("Alamat disalin")},function(){say("Tidak bisa menyalin dari perangkat ini")})}catch(e){say("Tidak bisa menyalin dari perangkat ini")}}});
+  if(sl)sl.onclick=function(){try{navigator.clipboard.writeText(MAS.alamat).then(function(){say("Alamat disalin")},function(){say("Tidak bisa menyalin dari perangkat ini")})}catch(e){say("Tidak bisa menyalin dari perangkat ini")}}}
 
 /* ---- penanganan layar pilihan ---- */
 ov.addEventListener("click",function(e){var b=e.target.closest(".unit-b");if(!b)return;var u=b.dataset.unit;

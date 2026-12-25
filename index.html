@@ -2803,8 +2803,10 @@ function admQurban(b,t){t.textContent="Qurban kolektif";const d=(ADM.data&&ADM.d
  b.innerHTML=admAtas("menu","Panel pengurus")+`<div class="pc">${fl("qb-th","Tahun hijriah",d.tahun,'maxlength="12" placeholder="1448 H"')}${fl("qb-tg","Tanggal Idul Adha (boleh kosong)",d.tgl,'type="date"')}${fl("qb-hs","Biaya sapi per orang (Rp)",d.hargaSapi||"",'inputmode="numeric" maxlength="12"')}${fl("qb-hk","Biaya kambing per orang (Rp)",d.hargaKambing||"",'inputmode="numeric" maxlength="12"')}</div>
   <div class="pc"><label class="lb" for="qb-sp">Peserta qurban sapi</label><textarea class="fld" id="qb-sp" maxlength="4000" style="min-height:220px">${v((d.sapi||[]).map(g=>g.join("\n")).join("\n\n"))}</textarea>${admCat("Satu nama per baris. Pisahkan antar kelompok dengan satu baris kosong. Satu kelompok maksimal "+QB_ISI+" orang; tempat yang belum terisi tampil otomatis.")}
   <label class="lb" for="qb-kb" style="margin-top:16px">Peserta qurban kambing</label><textarea class="fld" id="qb-kb" maxlength="4000" style="min-height:120px">${v((d.kambing||[]).join("\n"))}</textarea>${admCat("Satu nama per baris.")}</div>
+  <div class="pc"><label class="lb" for="qb-md">Qurban mandiri (di luar kolektif)</label><textarea class="fld" id="qb-md" style="min-height:150px">${v((d.mandiri||[]).join("\n"))}</textarea>${admCat("Satu pequrban per baris: Nama atau keluarga/kelompok | Sapi, Kambing, atau Domba | Jumlah ekor | Status (terdaftar atau diterima)")}
+  <label class="lb" for="qb-kt" style="margin-top:16px">Ketentuan penyerahan hewan mandiri</label><textarea class="fld" id="qb-kt" maxlength="1500" style="min-height:100px">${v(d.ketentuanMandiri)}</textarea></div>
   <button type="button" class="btn2 pri" id="qb-simpan" style="width:100%;margin-top:14px">Simpan</button>`;
- $("qb-simpan").onclick=()=>admJalan($("qb-simpan"),"Menyimpan…",async()=>{try{await api("simpanQurban",{tahun:$("qb-th").value,tgl:$("qb-tg").value,hargaSapi:$("qb-hs").value,hargaKambing:$("qb-hk").value,sapi:$("qb-sp").value,kambing:$("qb-kb").value});await admSegar();say("Tersimpan");admGo("qurban")}catch(e){admGalat(e)}})}
+ $("qb-simpan").onclick=()=>admJalan($("qb-simpan"),"Menyimpan…",async()=>{try{await api("simpanQurban",{tahun:$("qb-th").value,tgl:$("qb-tg").value,hargaSapi:$("qb-hs").value,hargaKambing:$("qb-hk").value,sapi:$("qb-sp").value,kambing:$("qb-kb").value,mandiri:$("qb-md").value,ketentuanMandiri:$("qb-kt").value});await admSegar();say("Tersimpan");admGo("qurban")}catch(e){admGalat(e)}})}
 
 /* ---------- Laporan kas (peran kas) ---------- */
 function admListKas(b,t){t.textContent="Laporan kas";
@@ -3445,7 +3447,7 @@ R.kas=function(){KAS_TAB="rutin";kasMuat();kasRender()};
 document.querySelectorAll('[data-go="Kas"]').forEach(b=>b.onclick=e=>{e.preventDefault();if(app.classList.contains("open"))menu(false);back=b;openPage("kas")});
 
 /* ===== Sub halaman qurban kolektif (dari halaman Infaq): hanya nama dan kelompok, diisi pengurus lewat Sheet. ===== */
-const QURBAN={tahun:"",tgl:"",hargaSapi:0,hargaKambing:0,sapi:[],kambing:[],asli:false};
+const QURBAN={tahun:"",tgl:"",hargaSapi:0,hargaKambing:0,sapi:[],kambing:[],mandiri:[],ketentuanMandiri:"",asli:false};
 const QB_ISI=7;
 function iqQurban(){
  const sp=QURBAN.sapi,kb=QURBAN.kambing,jml=sp.reduce((a,g)=>a+g.peserta.length,0),b=$("iq-isi");
@@ -3471,8 +3473,8 @@ let IQ_TAB="infaq";
 /* Isi infaq dan qurban dari Sheet (Panel pengurus). Selama belum diisi, halaman menampilkan "belum diisi pengurus". */
 function iqPakai(){const d=DATA||{},i=d.infaq,q=d.qurban;
  INFAQ.rekening=i&&Array.isArray(i.rekening)?i.rekening:[];INFAQ.qris=(i&&i.qris)||"";INFAQ.wa=(i&&i.wa)||"";
- QURBAN.asli=!!(q&&(q.tahun||q.tgl||(Array.isArray(q.sapi)&&q.sapi.length)||(Array.isArray(q.kambing)&&q.kambing.length)));
- if(q){QURBAN.tahun=q.tahun||"";QURBAN.tgl=q.tgl||"";QURBAN.hargaSapi=+q.hargaSapi||0;QURBAN.hargaKambing=+q.hargaKambing||0;QURBAN.sapi=(q.sapi||[]).map(g=>({peserta:g}));QURBAN.kambing=q.kambing||[]}}
+ QURBAN.asli=!!(q&&(q.tahun||q.tgl||(Array.isArray(q.sapi)&&q.sapi.length)||(Array.isArray(q.kambing)&&q.kambing.length)||(Array.isArray(q.mandiri)&&q.mandiri.length)||q.ketentuanMandiri));
+ if(q){QURBAN.tahun=q.tahun||"";QURBAN.tgl=q.tgl||"";QURBAN.hargaSapi=+q.hargaSapi||0;QURBAN.hargaKambing=+q.hargaKambing||0;QURBAN.sapi=(q.sapi||[]).map(g=>({peserta:g}));QURBAN.kambing=q.kambing||[];QURBAN.mandiri=q.mandiri||[];QURBAN.ketentuanMandiri=q.ketentuanMandiri||""}}
 /* ===== Donasi program (mis. AC masjid): kartu di beranda + tab Donasi di halaman Infaq. Data dari tab "donasi" di Sheet ===== */
 let DN_BUKA=false;
 function dnRp(n){return"Rp"+(+n||0).toLocaleString("id-ID")}
@@ -3699,7 +3701,16 @@ var untukI="masjid",zkTab="fitrah",zkKarat="24",zkIsi={potong:true};
 MIK.dok=ik('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>');
 var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 /* g = nama gambar kepala halaman di kepala-<g>.webp; tanpa g memakai logo masjid */
-function hero(t,p,g){return '<div class="hero2'+(g?' kartu':'')+'">'+(g?'<img class="hero2-gb" src="kepala-'+g+'.webp" width="176" height="176" alt="" onerror="this.hidden=true">':'<div class="lg lm" role="img" aria-label="Logo Masjid Jami\' Al-Ikhlas"></div>')+'<h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'}
+var PJ={infaq:"Infaq dan sedekah jamaah untuk kebutuhan masjid. Pilih bagian yang ingin didukung, lalu salurkan lewat rekening atau QRIS dan konfirmasi ke pengurus.",
+ donatur:"Program bagi jamaah yang ingin mendukung kebutuhan masjid secara rutin. Kesediaan disampaikan kepada pengurus lewat WhatsApp.",
+ donasi:"Penggalangan dana untuk program tertentu masjid. Lihat tujuan, target, dan perkembangan dana yang terkumpul.",
+ zakat:"Informasi zakat di masjid: besaran, perhitungan perkiraan, dan total yang terkumpul. Nama pemberi dan penerima tidak ditampilkan.",
+ qurban:"Qurban Idul Adha di masjid: kolektif yang diselenggarakan masjid, atau mandiri oleh perorangan, keluarga, dan kelompok dengan hewan sendiri.",
+ layanan:"Layanan masjid untuk warga, seperti ambulans dan pengurusan jenazah. Lihat syarat, biaya, jam layanan, dan kontak petugas.",
+ mitra:"Ajakan bagi perorangan, usaha, dan lembaga untuk bekerja sama dalam kegiatan masjid."};
+function pj(g){return PJ[g]?'<div class="pc"><p>'+PJ[g]+'</p></div>':''}
+function heroDasar(t,p,g){return '<div class="hero2'+(g?' kartu':'')+'">'+(g?'<img class="hero2-gb" src="kepala-'+g+'.webp" width="176" height="176" alt="" onerror="this.hidden=true">':'<div class="lg lm" role="img" aria-label="Logo Masjid Jami\' Al-Ikhlas"></div>')+'<h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'}
+function hero(t,p,g){return heroDasar(t,p,g)+pj(g)}
 window.hero=hero; /* dipakai halaman Donasi, yang didefinisikan di luar blok ini */
 function fmt(v,suf){if(v===""||v==null)return"";return typeof v==="number"?rp(v)+(suf||""):String(v)}
 function rekHtml(){var rk=INFAQ.rekening||[];return rk.length?'<h3>Transfer ke rekening</h3>'+rk.map(function(r,i){return '<div class="iq-bank"><span class="iq-bn">'+esc(r.bank)+'</span><span class="iq-no">'+esc(r.no)+'</span><span class="iq-an">a.n. '+esc(r.an)+'</span><button type="button" class="iq-cp" data-i="'+i+'">'+I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')+'Salin nomor</button></div>'}).join(""):""}
@@ -3900,11 +3911,12 @@ function iqQurbanM(){
   var baris=function(n,t){return '<div class="qb-r"><span class="qb-n">'+n+'</span><span>'+esc(t)+'</span></div>'},
    rows=sp.map(function(g,i){return kelRow(i+1,g.peserta.length,g.peserta)});
   if(qbBuka())rows.push(kelRow(sp.length+1,0,[],true));
-  b.innerHTML='<div class="hero2"><h2>Qurban kolektif</h2><p>Idul Adha'+(QURBAN.tahun?" "+esc(QURBAN.tahun):"")+(QURBAN.tgl?" · "+tglPnjg(QURBAN.tgl):"")+'</p></div>'+
-   '<div class="pc"><p>Setiap Idul Adha, masjid mengadakan qurban kolektif dan jamaah dapat ikut serta. Satu ekor sapi untuk satu kelompok berisi '+QB_ISI+' orang, sedangkan satu ekor kambing untuk 1 orang.</p></div>'+
+  b.innerHTML='<div class="hero2"><h2>Qurban</h2><p>Idul Adha'+(QURBAN.tahun?" "+esc(QURBAN.tahun):"")+(QURBAN.tgl?" · "+tglPnjg(QURBAN.tgl):"")+'</p></div>'+pj("qurban")+
+   '<h3 class="kas-sec">Qurban kolektif</h3><div class="pc"><p>Setiap Idul Adha, masjid mengadakan qurban kolektif dan jamaah dapat ikut serta. Satu ekor sapi untuk satu kelompok berisi '+QB_ISI+' orang, sedangkan satu ekor kambing untuk 1 orang.</p></div>'+
    '<div class="pc"><div class="bs-wl"><span>Sapi</span><b>'+sp.length+' kelompok · '+jml+' peserta</b></div><div class="bs-wl"><span>Biaya sapi</span><b>'+(QURBAN.hargaSapi?rp(QURBAN.hargaSapi)+" per orang":"Belum ditetapkan")+'</b></div><div class="bs-wl"><span>Kambing</span><b>'+kb.length+' peserta</b></div><div class="bs-wl"><span>Biaya kambing</span><b>'+(QURBAN.hargaKambing?rp(QURBAN.hargaKambing)+" per orang":"Belum ditetapkan")+'</b></div></div>'+
    '<h3 class="kas-sec">Sapi (kelompok)</h3><div class="pc">'+(rows.length?rows.join(""):'<p style="color:var(--muted)">Belum ada peserta qurban sapi.</p>')+'</div><p class="note2" style="margin-top:-6px">Ketuk kelompok untuk melihat daftar peserta.</p>'+
    '<h3 class="kas-sec">Kambing (perorangan)</h3><div class="pc">'+(kb.length?kb.map(function(t,i){return baris(i+1,t)}).join(""):'<p style="color:var(--muted)">Belum ada peserta qurban kambing.</p>')+'</div>'+
+   '<h3 class="kas-sec">Qurban mandiri</h3><div class="pc"><p>Jamaah, keluarga, atau kelompok yang tidak ikut kolektif dapat berqurban sapi, kambing, atau domba sendiri.</p>'+(QURBAN.ketentuanMandiri?'<p style="white-space:pre-line">'+esc(QURBAN.ketentuanMandiri)+'</p>':'')+(QURBAN.mandiri.length?QURBAN.mandiri.map(function(t,i){var k=t.split("|").map(function(y){return y.trim()});return baris(i+1,[k[0],[k[2],k[1]].filter(Boolean).join(" ekor ").toLowerCase(),k[3]].filter(Boolean).join(" · "))}).join(""):'<p style="color:var(--muted)">Belum ada qurban mandiri yang tercatat.</p>')+'</div>'+
    '<button type="button" class="lnk" data-page="hubungi"><span>Ingin ikut? Hubungi pengurus</span>'+I(IC.chev)+'</button>'+
    '<p class="note2">Halaman ini hanya menampilkan nama dan kelompok peserta.</p>';
   b.querySelectorAll(".mm-kb").forEach(function(x){x.onclick=function(){var d=el(x.getAttribute("aria-controls")),o=x.getAttribute("aria-expanded")==="true";x.setAttribute("aria-expanded",String(!o));d.hidden=o}})}
